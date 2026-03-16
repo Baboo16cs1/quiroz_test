@@ -1,0 +1,44 @@
+name: Deploy to cPanel
+
+on:
+  push:
+    branches:
+      - production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Configure SSH
+        run: |
+          eval $(ssh-agent -s)
+
+          mkdir -p ~/.ssh
+          touch ~/.ssh/known_hosts
+          ssh-keyscan -t rsa -p 21098 192.64.117 >> ~/.ssh/known_hosts
+
+          SSH_PRIVATE_KEY="${{ secrets.SSH_PRIVATE_KEY_PROD }}"
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-add ~/.ssh/id_rsa
+
+      - name: Check SSH connection
+        run: |
+          ssh -p 21098 restddoi@192.64.117 "echo SSH connection successful"
+
+      - name: Deploy to cPanel
+        run: |
+          ssh -v -o UserKnownHostsFile=~/.ssh/known_hosts -p 21098 restddoi@192.64.117 "
+            cd /home/restddoi/public_html/dasha-lantz &&
+            git pull &&
+            source /home/restddoi/virtualenv/public_html/dasha-lantz/3.12/bin/activate &&
+            pip install -r requirements.txt &&
+            python3 manage.py collectstatic --noinput &&
+            touch tmp/restart.txt
+          "

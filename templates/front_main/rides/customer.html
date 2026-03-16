@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Dashboard - Ride Platform</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://js.pusher.com/7.0/pusher.min.js"></script>
+    <!-- Google Maps API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&libraries=places,geometry&callback=initMap" async defer></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        .container { display: flex; height: 100vh; }
+        
+        .sidebar {
+            width: 400px;
+            background: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .map-container {
+            flex: 1;
+            position: relative;
+        }
+        
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+        
+        .search-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        
+        .recent-locations {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .recent-locations h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .location-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        
+        .location-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .location-item i {
+            margin-right: 10px;
+            color: #007bff;
+        }
+        
+        .ride-details {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .ride-option {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .ride-option:hover {
+            border-color: #007bff;
+            background: #f8f9fa;
+        }
+        
+        .ride-option.selected {
+            border-color: #007bff;
+            background: #e7f3ff;
+        }
+        
+        .fare-estimate {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin: 15px 0;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .map-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .map-btn {
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        
+        .driver-marker {
+            background: #4CAF50;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .pickup-marker {
+            background: #007bff;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .dropoff-marker {
+            background: #dc3545;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 10000;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification.success { background: #28a745; }
+        .notification.error { background: #dc3545; }
+        .notification.info { background: #17a2b8; }
+        .notification.warning { background: #ffc107; color: #333; }
+        
+        .driver-info-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            width: 80%;
+            max-width: 500px;
+            display: none;
+        }
+        
+        .driver-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .driver-avatar {
+            width: 50px;
+            height: 50px;
+            background: #007bff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        
+        .driver-details h3 {
+            margin-bottom: 5px;
+        }
+        
+        .driver-rating {
+            color: #ffc107;
+        }
+        
+        .eta-display {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .eta-time {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .action-btn.call {
+            background: #28a745;
+            color: white;
+        }
+        
+        .action-btn.message {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .action-btn.cancel {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .surrounding-drivers {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .driver-count {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .driver-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .driver-dot.available { background: #4CAF50; }
+        .driver-dot.busy { background: #ff9800; }
+        .driver-dot.offline { background: #ccc; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="search-box">
+                <h2>Book a Ride</h2>
+                
+                <div class="input-group">
+                    <label for="pickup">Pickup Location</label>
+                    <input type="text" id="pickup" placeholder="Enter pickup address" autocomplete="off">
+                </div>
+                
+                <div class="input-group">
+                    <label for="dropoff">Dropoff Location</label>
+                    <input type="text" id="dropoff" placeholder="Enter destination" autocomplete="off">
+                </div>
+                
+                <div class="ride-options">
+                    <h4>Choose Ride Type:</h4>
+                    <div class="ride-option" data-type="standard">
+                        <div>
+                            <strong>Standard</strong>
+                            <p>Everyday ride</p>
+                        </div>
+                        <div class="fare">--</div>
+                    </div>
+                    <div class="ride-option" data-type="premium">
+                        <div>
+                            <strong>Premium</strong>
+                            <p>Luxury vehicles</p>
+                        </div>
+                        <div class="fare">--</div>
+                    </div>
+                    <div class="ride-option" data-type="pool">
+                        <div>
+                            <strong>Pool</strong>
+                            <p>Share and save</p>
+                        </div>
+                        <div class="fare">--</div>
+                    </div>
+                </div>
+                
+                <div class="fare-estimate" id="fareEstimate">
+                    Estimated Fare: $--
+                </div>
+                
+                <button class="btn-primary" id="requestRideBtn" disabled>
+                    <span id="btnText">Request Ride</span>
+                    <span id="btnLoader" style="display:none;">⏳ Finding drivers...</span>
+                </button>
+            </div>
+            
+            <div class="recent-locations">
+                <h3>Recent Locations</h3>
+                <div id="recentLocationsList">
+                    <!-- Filled by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="ride-details" id="rideStatusPanel" style="display:none;">
+                <h3>Ride Status</h3>
+                <div id="rideStatusContent">
+                    <!-- Filled by JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Map Container -->
+        <div class="map-container">
+            <div id="map"></div>
+            
+            <!-- Map Controls -->
+            <div class="map-controls">
+                <button class="map-btn" id="locateMeBtn" title="Locate Me">📍</button>
+                <button class="map-btn" id="showDriversBtn" title="Show Nearby Drivers">🚗</button>
+                <button class="map-btn" id="clearRouteBtn" title="Clear Route">🗑️</button>
+            </div>
+            
+            <!-- Surrounding Drivers Info -->
+            <div class="surrounding-drivers" id="surroundingDriversPanel">
+                <div class="driver-count" id="driverCount">0 drivers nearby</div>
+                <div>
+                    <span class="driver-dot available"></span> Available
+                    <span class="driver-dot busy"></span> Busy
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+    
+    <!-- Driver Info Panel -->
+    <div class="driver-info-panel" id="driverInfoPanel">
+        <div class="driver-header">
+            <div class="driver-avatar" id="driverAvatar">D</div>
+            <div class="driver-details">
+                <h3 id="driverName">Driver Name</h3>
+                <div class="driver-rating" id="driverRating">★★★★★ 5.0</div>
+                <div id="driverVehicle">Toyota Prius • ABC123</div>
+            </div>
+        </div>
+        
+        <div class="eta-display">
+            <div>Estimated Arrival</div>
+            <div class="eta-time" id="etaTime">5 min</div>
+            <div id="arrivalTime">Arrives at 2:30 PM</div>
+        </div>
+        
+        <div id="routeInfo" style="margin: 15px 0; padding: 10px; background: #f8f9fa; border-radius: 5px;">
+            <!-- Route information -->
+        </div>
+        
+        <div class="action-buttons">
+            <button class="action-btn call" onclick="callDriver()">📞 Call</button>
+            <button class="action-btn message" onclick="messageDriver()">💬 Message</button>
+            <button class="action-btn cancel" onclick="cancelRide()">❌ Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let map;
+        let pickupMarker;
+        let dropoffMarker;
+        let routePolyline;
+        let driverMarkers = [];
+        let autocompletePickup;
+        let autocompleteDropoff;
+        let selectedRideType = 'standard';
+        let currentRideId = null;
+        let currentDriver = null;
+        let pusher = null;
+        let customerChannel = null;
+        let pickupLocation = null;
+        let dropoffLocation = null;
+        let directionsService;
+        let directionsRenderer;
+        let geocoder;
+        let userLocation = null;
+        
+        // Initialize map
+        function initMap() {
+            // Default center (New York)
+            const defaultCenter = { lat: 40.7128, lng: -74.0060 };
+            
+            // Create map
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: defaultCenter,
+                zoom: 13,
+                mapTypeControl: false,
+                streetViewControl: false,
+                fullscreenControl: true,
+                zoomControl: true,
+                styles: [
+                    {
+                        featureType: 'poi',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'off' }]
+                    }
+                ]
+            });
+            
+            // Initialize services
+            directionsService = new google.maps.DirectionsService();
+            directionsRenderer = new google.maps.DirectionsRenderer({
+                map: map,
+                suppressMarkers: true,
+                polylineOptions: {
+                    strokeColor: '#007bff',
+                    strokeOpacity: 0.8,
+                    strokeWeight: 4
+                }
+            });
+            
+            geocoder = new google.maps.Geocoder();
+            
+            // Initialize autocomplete
+            initAutocomplete();
+            
+            // Initialize Pusher
+            initPusher();
+            
+            // Try to get user's current location
+            locateUser();
+            
+            // Load recent locations
+            loadRecentLocations();
+            
+            // Setup event listeners
+            setupEventListeners();
+        }
+        
+        // Initialize address autocomplete
+        function initAutocomplete() {
+            autocompletePickup = new google.maps.places.Autocomplete(
+                document.getElementById('pickup'),
+                {
+                    types: ['geocode'],
+                    componentRestrictions: { country: 'us' }
+                }
+            );
+            
+            autocompleteDropoff = new google.maps.places.Autocomplete(
+                document.getElementById('dropoff'),
+                {
+                    types: ['geocode'],
+                    componentRestrictions: { country: 'us' }
+                }
+            );
+            
+            // When place is selected, update map
+            autocompletePickup.addListener('place_changed', () => {
+                const place = autocompletePickup.getPlace();
+                if (place.geometry) {
+                    updatePickupLocation(place);
+                    calculateFareAndRoute();
+                    showNearbyDrivers(place.geometry.location);
+                }
+            });
+            
+            autocompleteDropoff.addListener('place_changed', () => {
+                const place = autocompleteDropoff.getPlace();
+                if (place.geometry) {
+                    updateDropoffLocation(place);
+                    calculateFareAndRoute();
+                }
+            });
+        }
+        
+        // Initialize Pusher
+        function initPusher() {
+            pusher = new Pusher('{{ PUSHER_KEY }}', {
+                cluster: '{{ PUSHER_CLUSTER }}',
+                authEndpoint: '/pusher/auth/',
+                auth: {
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                }
+            });
+            
+            customerChannel = pusher.subscribe('private-customer-' + {{ customer_id }});
+            
+            // Bind to events
+            customerChannel.bind('ride_request_sent', (data) => {
+                handleRideRequestSent(data);
+            });
+            
+            customerChannel.bind('ride_accepted', (data) => {
+                handleRideAccepted(data);
+            });
+            
+            customerChannel.bind('driver_location_update', (data) => {
+                handleDriverLocationUpdate(data);
+            });
+            
+            customerChannel.bind('surrounding_drivers', (data) => {
+                handleSurroundingDrivers(data);
+            });
+            
+            customerChannel.bind('no_drivers_found', (data) => {
+                handleNoDriversFound(data);
+            });
+            
+            customerChannel.bind('ride_expired', (data) => {
+                handleRideExpired(data);
+            });
+            
+            // Subscribe to ride tracking channel when needed
+            window.subscribeToRideTracking = function(rideId) {
+                const trackingChannel = pusher.subscribe('ride-tracking-' + rideId);
+                trackingChannel.bind('location_update', (data) => {
+                    updateDriverOnMap(data);
+                });
+            };
+        }
+        
+        // Locate user
+        function locateUser() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        
+                        // Center map on user
+                        map.setCenter(userLocation);
+                        map.setZoom(15);
+                        
+                        // Reverse geocode to get address
+                        geocoder.geocode({ location: userLocation }, (results, status) => {
+                            if (status === 'OK' && results[0]) {
+                                const address = results[0].formatted_address;
+                                document.getElementById('pickup').value = address;
+                                updatePickupLocation({
+                                    geometry: { location: userLocation },
+                                    formatted_address: address
+                                });
+                                
+                                // Show nearby drivers
+                                showNearbyDrivers(userLocation);
+                            }
+                        });
+                        
+                        // Add user location marker
+                        new google.maps.Marker({
+                            position: userLocation,
+                            map: map,
+                            icon: {
+                                path: google.maps.SymbolPath.CIRCLE,
+                                scale: 8,
+                                fillColor: '#4285F4',
+                                fillOpacity: 1,
+                                strokeColor: '#FFFFFF',
+                                strokeWeight: 2
+                            },
+                            title: 'Your Location'
+                        });
+                    },
+                    (error) => {
+                        console.log('Geolocation error:', error);
+                        showNotification('Unable to get your location. Using default.', 'warning');
+                    }
+                );
+            }
+        }
+        
+        // Update pickup location on map
+        function updatePickupLocation(place) {
+            pickupLocation = {
+                lat: place.geometry.location.lat(),
+                lng: place.geometry.location.lng(),
+                address: place.formatted_address
+            };
+            
+            // Remove old marker
+            if (pickupMarker) {
+                pickupMarker.setMap(null);
+            }
+            
+            // Add new marker
+            pickupMarker = new google.maps.Marker({
+                position: pickupLocation,
+                map: map,
+                icon: {
+                    url: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png'
+                },
+                title: 'Pickup Location'
+            });
+            
+            // Add info window
+            const infoWindow = new google.maps.InfoWindow({
+                content: `<div style="padding:10px;"><strong>Pickup</strong><br>${pickupLocation.address}</div>`
+            });
+            
+            pickupMarker.addListener('click', () => {
+                infoWindow.open(map, pickupMarker);
+            });
+            
+            // Update button state
+            updateRequestButton();
+        }
+        
+        // Update dropoff location on map
+        function updateDropoffLocation(place) {
+            dropoffLocation = {
+                lat: place.geometry.location.lat(),
+                lng: place.geometry.location.lng(),
+                address: place.formatted_address
+            };
+            
+            // Remove old marker
+            if (dropoffMarker) {
+                dropoffMarker.setMap(null);
+            }
+            
+            // Add new marker
+            dropoffMarker = new google.maps.Marker({
+                position: dropoffLocation,
+                map: map,
+                icon: {
+                    url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'
+                },
+                title: 'Dropoff Location'
+            });
+            
+            // Add info window
+            const infoWindow = new google.maps.InfoWindow({
+                content: `<div style="padding:10px;"><strong>Dropoff</strong><br>${dropoffLocation.address}</div>`
+            });
+            
+            dropoffMarker.addListener('click', () => {
+                infoWindow.open(map, dropoffMarker);
+            });
+            
+            // Update button state
+            updateRequestButton();
+        }
+        
+        // Calculate fare and show route
+        function calculateFareAndRoute() {
+            if (!pickupLocation || !dropoffLocation) return;
+            
+            // Clear existing route
+            if (routePolyline) {
+                routePolyline.setMap(null);
+            }
+            
+            // Calculate route
+            const request = {
+                origin: pickupLocation,
+                destination: dropoffLocation,
+                travelMode: 'DRIVING'
+            };
+            
+            directionsService.route(request, (result, status) => {
+                if (status === 'OK') {
+                    directionsRenderer.setDirections(result);
+                    
+                    // Extract route info
+                    const route = result.routes[0].legs[0];
+                    const distance = route.distance.text;
+                    const duration = route.duration.text;
+                    
+                    // Calculate fare
+                    calculateFare(route.distance.value, route.duration.value);
+                    
+                    // Update UI
+                    document.getElementById('fareEstimate').innerHTML = 
+                        `Estimated Fare: <span id="fareAmount">--</span><br>
+                         <small>Distance: ${distance} • Time: ${duration}</small>`;
+                }
+            });
+        }
+        
+        // Calculate fare
+        function calculateFare(distanceMeters, durationSeconds) {
+            const distanceKm = distanceMeters / 1000;
+            const durationMinutes = durationSeconds / 60;
+            
+            // Base rates
+            let baseFare = 2.5;
+            let perKmRate = 1.5;
+            let perMinuteRate = 0.25;
+            
+            // Adjust for ride type
+            if (selectedRideType === 'premium') {
+                baseFare *= 1.5;
+                perKmRate *= 1.5;
+            } else if (selectedRideType === 'pool') {
+                baseFare *= 0.7;
+                perKmRate *= 0.7;
+            }
+            
+            // Calculate fare
+            let fare = baseFare + (distanceKm * perKmRate) + (durationMinutes * perMinuteRate);
+            
+            // Add surge pricing during peak hours
+            const hour = new Date().getHours();
+            if ((hour >= 7 && hour <= 9) || (hour >= 17 && hour <= 19)) {
+                fare *= 1.2;
+            }
+            
+            // Round to 2 decimal places
+            fare = Math.round(fare * 100) / 100;
+            
+            // Update fare display
+            document.querySelectorAll('.ride-option .fare').forEach(el => {
+                const optionType = el.closest('.ride-option').dataset.type;
+                let optionFare = fare;
+                
+                if (optionType === 'premium') {
+                    optionFare *= 1.5;
+                } else if (optionType === 'pool') {
+                    optionFare *= 0.7;
+                }
+                
+                optionFare = Math.round(optionFare * 100) / 100;
+                el.textContent = `$${optionFare}`;
+            });
+            
+            // Highlight selected option
+            document.querySelectorAll('.ride-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            document.querySelector(`.ride-option[data-type="${selectedRideType}"]`).classList.add('selected');
+            
+            // Update main fare display
+            document.getElementById('fareAmount').textContent = `$${fare}`;
+        }
+        
+        // Show nearby drivers on map
+        function showNearbyDrivers(center) {
+            // Clear existing driver markers
+            clearDriverMarkers();
+            
+            // Get surrounding drivers
+            $.ajax({
+                url: '/api/get-surrounding-area/',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    lat: center.lat(),
+                    lng: center.lng(),
+                    radius_km: 5
+                }),
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                success: function(response) {
+                    if (response.success) {
+                        displayDriversOnMap(response.surrounding_area.nearby_drivers);
+                        updateSurroundingDriversPanel(response.surrounding_area);
+                    }
+                }
+            });
+        }
+        
+        // Display drivers on map
+        function displayDriversOnMap(drivers) {
+            drivers.forEach(driver => {
+                const position = { lat: driver.lat, lng: driver.lng };
+                
+                // Create marker
+                const marker = new google.maps.Marker({
+                    position: position,
+                    map: map,
+                    icon: {
+                        path: google.maps.SymbolPath.CIRCLE,
+                        scale: 10,
+                        fillColor: driver.available ? '#4CAF50' : '#FF9800',
+                        fillOpacity: 0.8,
+                        strokeColor: '#FFFFFF',
+                        strokeWeight: 2
+                    },
+                    title: `${driver.name} (${driver.rating}★)`
+                });
+                
+                // Add info window
+                const infoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div style="padding:10px; min-width:200px;">
+                            <strong>${driver.name}</strong><br>
+                            Rating: ${driver.rating}★<br>
+                            Vehicle: ${driver.vehicle}<br>
+                            Status: ${driver.available ? 'Available' : 'Busy'}<br>
+                            Distance: ${driver.distance_km ? driver.distance_km.toFixed(1) + ' km' : 'N/A'}
+                        </div>
+                    `
+                });
+                
+                marker.addListener('click', () => {
+                    infoWindow.open(map, marker);
+                });
+                
+                driverMarkers.push(marker);
+            });
+        }
+        
+        // Clear driver markers
+        function clearDriverMarkers() {
+            driverMarkers.forEach(marker => marker.setMap(null));
+            driverMarkers = [];
+        }
+        
+        // Update surrounding drivers panel
+        function updateSurroundingDriversPanel(data) {
+            const panel = document.getElementById('surroundingDriversPanel');
+            const countElement = document.getElementById('driverCount');
+            
+            const availableDrivers = data.nearby_drivers.filter(d => d.available).length;
+            const totalDrivers = data.nearby_drivers.length;
+            
+            countElement.textContent = `${availableDrivers} of ${totalDrivers} drivers nearby`;
+            panel.style.display = 'block';
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                panel.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Load recent locations
+        function loadRecentLocations() {
+            const recentLocations = JSON.parse('{{ recent_locations|escapejs }}');
+            const container = document.getElementById('recentLocationsList');
+            
+            container.innerHTML = '';
+            
+            recentLocations.forEach(location => {
+                const item = document.createElement('div');
+                item.className = 'location-item';
+                item.innerHTML = `
+                    <i>📍</i>
+                    <div>
+                        <strong>${location.name}</strong><br>
+                        <small>${location.address}</small>
+                    </div>
+                `;
+                
+                item.addEventListener('click', () => {
+                    document.getElementById('pickup').value = location.address;
+                    
+                    // Update map
+                    updatePickupLocation({
+                        geometry: { location: new google.maps.LatLng(location.lat, location.lng) },
+                        formatted_address: location.address
+                    });
+                    
+                    map.setCenter({ lat: location.lat, lng: location.lng });
+                    map.setZoom(15);
+                });
+                
+                container.appendChild(item);
+            });
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Ride type selection
+            document.querySelectorAll('.ride-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    selectedRideType = option.dataset.type;
+                    if (pickupLocation && dropoffLocation) {
+                        calculateFareAndRoute();
+                    }
+                });
+            });
+            
+            // Request ride button
+            document.getElementById('requestRideBtn').addEventListener('click', requestRide);
+            
+            // Map control buttons
+            document.getElementById('locateMeBtn').addEventListener('click', locateUser);
+            document.getElementById('showDriversBtn').addEventListener('click', () => {
+                if (pickupLocation) {
+                    showNearbyDrivers(new google.maps.LatLng(pickupLocation.lat, pickupLocation.lng));
+                } else if (userLocation) {
+                    showNearbyDrivers(new google.maps.LatLng(userLocation.lat, userLocation.lng));
+                }
+            });
+            document.getElementById('clearRouteBtn').addEventListener('click', clearRoute);
+        }
+        
+        // Update request button state
+        function updateRequestButton() {
+            const btn = document.getElementById('requestRideBtn');
+            btn.disabled = !(pickupLocation && dropoffLocation);
+        }
+        
+        // Request a ride
+        async function requestRide() {
+            if (!pickupLocation || !dropoffLocation) return;
+            
+            const btn = document.getElementById('requestRideBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+            
+            // Show loading state
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'inline';
+            
+            try {
+                const response = await $.ajax({
+                    url: '/api/request-ride/',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        pickup: pickupLocation,
+                        dropoff: dropoffLocation,
+                        ride_type: selectedRideType
+                    }),
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+                
+                if (response.success) {
+                    currentRideId = response.ride_id;
+                    showNotification(`Ride requested! Notified ${response.drivers_notified} drivers.`, 'success');
+                    
+                    // Update ride status panel
+                    document.getElementById('rideStatusPanel').style.display = 'block';
+                    document.getElementById('rideStatusContent').innerHTML = `
+                        <div style="padding:10px; background:#e7f3ff; border-radius:5px;">
+                            <strong>Searching for drivers...</strong><br>
+                            ${response.drivers_notified} drivers notified<br>
+                            Estimated fare: $${response.estimated_fare}<br>
+                            <div id="searchTimer">⏳ 45 seconds remaining</div>
+                        </div>
+                    `;
+                    
+                    // Start search timer
+                    let timeLeft = 45;
+                    const timerElement = document.getElementById('searchTimer');
+                    const timer = setInterval(() => {
+                        timeLeft--;
+                        timerElement.textContent = `⏳ ${timeLeft} seconds remaining`;
+                        
+                        if (timeLeft <= 0) {
+                            clearInterval(timer);
+                            timerElement.textContent = '⏰ Search expired';
+                        }
+                    }, 1000);
+                } else {
+                    showNotification('Error: ' + response.error, 'error');
+                }
+            } catch (error) {
+                showNotification('Request failed. Please try again.', 'error');
+                console.error('Ride request error:', error);
+            } finally {
+                // Reset button
+                btn.disabled = false;
+                btnText.style.display = 'inline';
+                btnLoader.style.display = 'none';
+            }
+        }
+        
+        // Clear route
+        function clearRoute() {
+            if (pickupMarker) {
+                pickupMarker.setMap(null);
+                pickupMarker = null;
+            }
+            if (dropoffMarker) {
+                dropoffMarker.setMap(null);
+                dropoffMarker = null;
+            }
+            if (routePolyline) {
+                routePolyline.setMap(null);
+                routePolyline = null;
+            }
+            
+            directionsRenderer.set('directions', null);
+            document.getElementById('pickup').value = '';
+            document.getElementById('dropoff').value = '';
+            document.getElementById('fareEstimate').innerHTML = 'Estimated Fare: $--';
+            
+            pickupLocation = null;
+            dropoffLocation = null;
+            
+            updateRequestButton();
+            clearDriverMarkers();
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Pusher event handlers
+        function handleRideRequestSent(data) {
+            showNotification(data.message, 'info');
+            
+            // Display surrounding drivers on map
+            if (data.surrounding_area) {
+                displayDriversOnMap(data.surrounding_area.nearby_drivers);
+            }
+        }
+        
+        function handleRideAccepted(data) {
+            currentDriver = data.driver;
+            
+            // Show driver info panel
+            const panel = document.getElementById('driverInfoPanel');
+            document.getElementById('driverAvatar').textContent = data.driver.name.charAt(0);
+            document.getElementById('driverName').textContent = data.driver.name;
+            document.getElementById('driverRating').textContent = '★'.repeat(Math.floor(data.driver.rating)) + ' ' + data.driver.rating;
+            document.getElementById('driverVehicle').textContent = data.driver.vehicle.model + ' • ' + data.driver.vehicle.plate;
+            document.getElementById('etaTime').textContent = data.eta.text;
+            document.getElementById('arrivalTime').textContent = 'Arrives at ' + data.eta.arrival_time;
+            
+            // Update route info
+            if (data.route) {
+                document.getElementById('routeInfo').innerHTML = `
+                    <strong>Route:</strong><br>
+                    Distance: ${data.route.distance_text}<br>
+                    Duration: ${data.route.duration_text}<br>
+                    <button onclick="showRouteDetails()" style="margin-top:5px; padding:5px 10px; background:#007bff; color:white; border:none; border-radius:3px; cursor:pointer;">
+                        View Route Details
+                    </button>
+                `;
+            }
+            
+            panel.style.display = 'block';
+            
+            // Hide ride status panel
+            document.getElementById('rideStatusPanel').style.display = 'none';
+            
+            // Subscribe to ride tracking
+            if (window.subscribeToRideTracking) {
+                window.subscribeToRideTracking(data.ride_id);
+            }
+            
+            // Show driver on map
+            showDriverOnMap(data.driver.current_location);
+            
+            // Play success sound
+            playSuccessSound();
+        }
+        
+        function handleDriverLocationUpdate(data) {
+            if (currentDriver && data.driver_id === currentDriver.id) {
+                updateDriverOnMap(data.location);
+                
+                // Update ETA
+                const distance = google.maps.geometry.spherical.computeDistanceBetween(
+                    new google.maps.LatLng(data.location.lat, data.location.lng),
+                    new google.maps.LatLng(pickupLocation.lat, pickupLocation.lng)
+                );
+                
+                const etaMinutes = Math.max(1, Math.round(distance / 1000 / 30 * 60)); // 30 km/h average
+                document.getElementById('etaTime').textContent = etaMinutes + ' min';
+            }
+        }
+        
+        function handleSurroundingDrivers(data) {
+            displayDriversOnMap(data.nearby_drivers);
+        }
+        
+        function handleNoDriversFound(data) {
+            showNotification('No drivers available in your area. Please try again later.', 'error');
+            document.getElementById('rideStatusPanel').style.display = 'none';
+        }
+        
+        function handleRideExpired(data) {
+            showNotification('No drivers accepted your ride request.', 'warning');
+            document.getElementById('rideStatusPanel').style.display = 'none';
+        }
+        
+        // Show driver on map
+        function showDriverOnMap(location) {
+            // Clear existing driver markers
+            clearDriverMarkers();
+            
+            // Add driver marker
+            const marker = new google.maps.Marker({
+                position: { lat: location.lat, lng: location.lng },
+                map: map,
+                icon: {
+                    url: 'http://maps.google.com/mapfiles/ms/icons/cabs.png'
+                },
+                title: 'Your Driver'
+            });
+            
+            driverMarkers.push(marker);
+            
+            // Center map between pickup and driver
+            const bounds = new google.maps.LatLngBounds();
+            bounds.extend({ lat: pickupLocation.lat, lng: pickupLocation.lng });
+            bounds.extend({ lat: location.lat, lng: location.lng });
+            map.fitBounds(bounds);
+        }
+        
+        // Update driver on map
+        function updateDriverOnMap(location) {
+            if (driverMarkers.length > 0) {
+                driverMarkers[0].setPosition({ lat: location.lat, lng: location.lng });
+            }
+        }
+        
+        // Utility functions
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        function playSuccessSound() {
+            const audio = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3');
+            audio.volume = 0.5;
+            audio.play().catch(e => console.log('Audio play failed:', e));
+        }
+        
+        // Action functions
+        function callDriver() {
+            if (currentDriver && currentDriver.phone) {
+                window.open(`tel:${currentDriver.phone}`, '_blank');
+            } else {
+                showNotification('Phone number not available', 'warning');
+            }
+        }
+        
+        function messageDriver() {
+            showNotification('Messaging feature coming soon!', 'info');
+        }
+        
+        function cancelRide() {
+            if (confirm('Are you sure you want to cancel this ride?')) {
+                showNotification('Ride cancelled', 'info');
+                document.getElementById('driverInfoPanel').style.display = 'none';
+                currentDriver = null;
+                clearDriverMarkers();
+            }
+        }
+        
+        function showRouteDetails() {
+            // In a real app, this would show detailed turn-by-turn navigation
+            showNotification('Route details opened in new window', 'info');
+        }
+        
+        // Initialize when page loads
+        $(document).ready(function() {
+            // Google Maps initializes via callback
+            console.log('Customer dashboard loaded');
+        });
+    </script>
+</body>
+</html>

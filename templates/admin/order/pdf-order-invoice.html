@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Order Invoice</title>
+
+  <style>
+    * { 
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box; 
+    }
+    body {
+        font-size: 13px;
+        padding: 40px;
+        color: #000;
+    }
+
+    nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+    }
+    nav .logo img {
+        max-width: 240px;
+        max-height: 90px;
+    }
+
+    .invoice-heading {
+        margin: 0;
+        margin-right: 10px;
+        font-size: 50px;
+    }
+    .invoice-number {
+        font-family: monospace;
+        font-size: 16px;
+        color: #555;
+        margin-top: 3px;
+        text-align: end;
+        padding-right: 10px;
+    }
+
+    .row {
+        display: flex;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+    .col-6 {
+        width: 50%;
+        padding: 10px;
+    }
+
+    .brand-section {
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+    .brand-name {
+        font-size: 16px;
+        color: #000;
+    }
+    .brand-contact {
+        color: #000;
+        font-size: 14px;
+        margin-top: 3px;
+    }
+
+    .section-title {
+        font-size: 14px;
+        margin-top: 5px;
+        color: #555;
+    }
+    .client-info div {
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .balance-card {
+        width: 100%;
+        text-align: right;
+    }
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+    }
+    .info-label, .info-value {
+        font-size: 14px;
+    }
+    .info-row.bg {
+        background: #7f8c8d73;
+        padding: 0px;
+    }
+
+    table.invoice-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 30px;
+    }
+    .invoice-table th {
+      background-color: #242526d1;
+      padding: 12px 15px;
+      text-align: left;
+      color: #fff;
+      font-size: 12px;
+    }
+    .invoice-table td {
+        padding: 7px 15px;
+        font-size: 12px;
+    }
+    .invoice-table tbody tr:hover {
+        background-color: #f8f9fa; 
+    }
+
+    .invoice-table th:nth-child(1),
+    .invoice-table td:nth-child(1) {
+         width: 65%;
+    }
+    .invoice-table th:nth-child(2),
+    .invoice-table td:nth-child(2) {
+        width: 5%;
+        text-align: center;
+        text-align: end;
+    }
+    .invoice-table th:nth-child(3),
+    .invoice-table td:nth-child(3) {
+        width: 15%;
+        text-align: end;
+    }
+    .invoice-table th:nth-child(4),
+    .invoice-table td:nth-child(4) {
+        width: 15%;
+        font-weight: 600;
+        text-align: end;
+    }
+
+    /* SUMMARY */
+    .summary-section {
+        margin-top: 20px;
+        max-width: 300px;
+        margin-left: auto;
+        padding-right: 14px;
+    }
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #eaeaea;
+    }
+    .summary-label {
+        font-weight: 600;
+        font-size: 12px;
+    }
+    .summary-value {
+        font-size: 12px;
+        font-weight: 500;
+    }
+    .total-row {
+        font-weight: 700;
+        font-size: 12px;
+        border-bottom: 2px solid #000;
+    }
+
+    /* FOOTER */
+    .invoice-footer {
+        margin-top: 100px;
+        font-size: 14px;
+        color: #000;
+        line-height: 1.6;
+        max-width: 80%;
+    }
+    #order-area, .info-row, .invoice-table tr {
+        page-break-inside: avoid;
+        }
+
+        .invoice-footer {
+        padding-bottom: 40px;
+        }
+
+
+    .terms-link {
+        color: #3498db;
+        text-decoration: none;
+    }
+    .terms-link:hover {
+        text-decoration: underline;
+    }
+
+    h1, h2, h3, h4, h5, h6,
+    p, div, span, strong, em,
+    table, th, td, tr,
+    .brand-name, .brand-contact,
+    .client-info, .info-label, .info-value,
+    .summary-label, .summary-value {
+        font-family: Calibri, sans-serif !important;
+    }
+
+    th {
+        border-left: 1px solid #978f8f;
+    }
+
+    .text-right {
+        padding-right: 10px;
+    }
+
+    /* Watermark Styles */
+    .watermark {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      width: 300px;
+      height: 300px;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+      opacity: 0.1;
+      transform: translate(-50%, -50%);
+      pointer-events: none; 
+      z-index: 0;
+    }
+    #order-area {
+      position: relative;
+      z-index: 1;
+    }
+
+    
+
+    .status-badge {
+        padding: 4px 10px;
+        font-weight: 600;
+        font-size: 12px;
+        display: inline-block;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-right: -8px;
+        }
+
+    .status-paid {
+        background-color: #5cb85c;
+        color: white;
+        }
+
+    .status-pending {
+        background-color: #d6b34a;
+        color: black;
+        }
+
+    .status-failed {
+        background-color: #d9534f;
+        color: white;
+        }
+
+    .status-refunded {
+        background-color: #0275d8;
+        color: white;
+        }
+
+    .status-cancelled {
+        background-color: #6c757d;
+        color: white;
+        }
+
+    .status-declined {
+        background-color: #f0ad4e;
+        color: black;
+        }
+
+    .status-shipment {
+        background-color: #5bc0de;
+        color: white;
+        }
+
+
+  </style>
+
+</head>
+
+<body>
+
+<div id="order-area">
+    <div class="watermark" 
+        {% if site_config.logo %}
+            style="background-image: url('{{ site_config.logo.url }}');"
+        {% endif %}>
+    </div>
+ 
+
+<nav>
+  <div class="logo">
+    {% if site_config.logo %}
+      <img src="{{ site_config.logo.url }}" alt="{{ site_config.site_name|default:'Site Logo' }}">
+    {% endif %}
+  </div>
+
+  <div class="text-right">
+    <div class="invoice-heading">ORDER</div>
+    <div class="invoice-number">ORD-{{ order.order_number }}</div>
+  </div>
+</nav>
+
+  <div class="row">
+    <div class="col-6">
+      <!-- <div class="brand-section">
+        <div class="brand-name">
+          <strong>Your Company Name</strong>
+        </div>
+        <div class="brand-contact">
+          contact@yourcompany.com
+        </div>
+        <div class="brand-contact">
+          +1 (555) 123-4567
+        </div>
+      </div> -->
+
+      <div class="section-title">Bill To:</div>
+      <div class="client-info">
+        <div><strong>{{ order.order_name }}</strong></div>
+        <div>{{ order.order_billing_email }}</div>
+        <div>{{ order.order_billing_phone }}</div>
+        <div>{{ order.order_billing_address }}, {{ order.order_billing_city }}, {{ order.order_billing_state }}</div>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <div class="section-title">Ship To:</div>
+        <div class="client-info">
+          <div><strong>{{ order.order_name }}</strong></div>
+          <div>{{ order.order_shipping_email }}</div>
+          <div>{{ order.order_shipping_address }},
+            {{ order.order_shipping_city }},
+             {{ order.order_shipping_state }}
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6">
+      <div class="balance-card">
+        <div class="info-row">
+          <div class="info-label col-6">Order Date:</div>
+          <div class="info-value col-6">{{ order.order_date|date:"M d, Y" }}</div>
+        </div>
+
+        {% if order.due_date %}
+        <div class="info-row">
+          <div class="info-label col-6">Due Date:</div>
+          <div class="info-value col-6">{{ order.due_date|date:"M d, Y" }}</div>
+        </div>
+        {% endif %}
+
+        <div class="info-row">
+            <div class="info-label col-6">Payment Status:</div>
+            <div class="info-value col-6">
+                {% if order.order_payment_status == '1' %}
+                <span class="status-badge status-paid">Paid</span>
+                {% elif order.order_payment_status == '0' %}
+                <span class="status-badge status-pending">Pending</span>
+                {% elif order.order_payment_status == '2' %}
+                <span class="status-badge status-failed">Failed</span>
+                {% elif order.order_payment_status == '3' %}
+                <span class="status-badge status-refunded">Refunded</span>
+                {% elif order.order_payment_status == '4' %}
+                <span class="status-badge status-cancelled">Cancelled</span>
+                {% elif order.order_payment_status == '5' %}
+                <span class="status-badge status-declined">Declined</span>
+                {% elif order.order_payment_status == '6' %}
+                <span class="status-badge status-shipment">Shipment Placed</span>
+                {% else %}
+                <span class="status-badge">{{ order.get_order_payment_status_display }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+
+        <div class="info-row bg">
+          <div class="info-label col-6"><strong>Total Amount:</strong></div>
+          <div class="info-value col-6">
+            <strong>${{ order.order_total }}</strong>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <table class="invoice-table">
+    <thead>
+      <tr>
+        <th>Product Name | Item</th>
+        <th>Qty</th>
+        <th>Rate</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for item in items %}
+      <tr>
+      <td>
+            <div style="display: flex; align-items: center; gap: 10px;">
+            {% if item.order.product.product_image %}
+                <img src="{{ item.order.product.product_image.url }}" 
+                    alt="{{ item.order.product.name }}" 
+                    style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+            {% else %}
+                <div style="width: 40px; height: 40px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid #ddd;">
+                <span style="font-size: 10px; color: #666;">No Image</span>
+                </div>
+            {% endif %}
+            <strong>{{ item.order.product.name }} | {{ item.item_name }}</strong>
+            </div>
+        </td>
+        <td>{{ item.quantity }}</td>
+        <td>${{ item.rate }}</td>
+        <td>${{ item.amount }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="summary-section">
+    <div class="summary-row">
+      <div class="summary-label">Subtotal:</div>
+      <div class="summary-value">${{ order.order_subtotal }}</div>
+    </div>
+
+    {% if order.order_tax %}
+    <div class="summary-row">
+      <div class="summary-label">Tax:</div>
+      <div class="summary-value">${{ order.order_tax }}</div>
+    </div>
+    {% endif %}
+
+    <div class="summary-row total-row">
+      <div class="summary-label">Total:</div>
+      <div class="summary-value"><strong>${{ order.order_total }}</strong></div>
+    </div>
+  </div>
+
+  <div class="invoice-footer">
+    <div class="invoice-notes">
+      <p><strong>Order Notes:</strong></p>
+      <p class="custom-notes" style="text-align: justify;">{{ order.order_notes }}</p>
+      
+    </div>
+    <div>
+
+    </div>
+  
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const element = document.getElementById("order-area");
+
+    const opt = {
+        margin: [10, 15, 10, 12],
+        filename: "order-invoice-{{ order.order_number }}.pdf",
+        image: { type: "jpeg", quality: 1.0 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+    };
+
+    html2pdf().set(opt).from(element).save();
+});
+</script>
+
+</body>
+</html>

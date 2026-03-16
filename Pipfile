@@ -1,0 +1,26 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+django = "5.2"
+django-jazzmin = "*"
+pillow = "*"
+django-debug-toolbar = "*"
+python-decouple = "*"
+django-ckeditor-5 = "*"
+django-dump-die = "*"
+certifi = "*"
+pymysql = "*"
+djoser = "*"
+djangorestframework-simplejwt = "*"
+drf-yasg = "*"
+pusher = "*"
+googlemaps = "==4.10.0"
+geopy = "*"
+
+[dev-packages]
+
+[requires]
+python_version = "3.12"

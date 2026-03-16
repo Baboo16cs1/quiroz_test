@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <meta name="csrf-token" content="{{ csrf_token }}">
+{% endblock %}

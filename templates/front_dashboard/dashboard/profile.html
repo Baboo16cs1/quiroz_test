@@ -1,0 +1,427 @@
+{% extends 'layouts/front_dashboard/front_dashboard.html' %} 
+{% load static %}
+{% block content %}
+<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4">
+        <span class="text-muted fw-light">Account Settings /</span> Account
+    </h4>
+
+    <div class="row">
+        <div class="col-md-12">
+            <ul class="nav nav-pills flex-column flex-md-row mb-4">
+                <li class="nav-item">
+                    <button class="nav-link active" id="account_tab" data-bs-toggle="tab" data-bs-target="#account_card"><i class="ti-xs ti ti-users me-1"></i> Account</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="security_tab" data-bs-toggle="tab" data-bs-target="#security_card"><i class="ti-xs ti ti-lock me-1"></i> Security</button>
+                </li>
+            </ul>
+            <div class="tab-content">
+                <!-- ACCOUNT/PROFILE FORM STARTS HERE -->
+                <div class="tab-pane fade active show" id="account_card" role="tabpanel" aria-labelledby="account_tab">
+                    <div class="card mb-4">
+                        <h5 class="card-header">Profile Details</h5>
+                        <!-- Account -->
+                        <div class="card-body">
+                        <div class="d-flex align-items-start align-items-sm-center gap-4">
+                            <img src="{% if request.user.profile.profile_picture %}
+                                            {{request.user.profile.profile_picture.url}}
+                                        {% else %}
+                                            {% static 'assets/front_dashboard/img/avatars/14.png' %} 
+                                        {% endif %}"  alt="{{request.user.email}}" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar"/>
+                            <div class="button-wrapper">
+                            <label
+                                for="upload"
+                                class="btn btn-primary me-2 mb-3"
+                                tabindex="0"
+                            >
+                                <span class="d-none d-sm-block">Upload new photo</span>
+                                <i class="ti ti-upload d-block d-sm-none"></i>
+                                <input
+                                type="file"
+                                id="upload"
+                                class="account-file-input"
+                                hidden
+                                accept="image/png, image/jpeg"
+                                />
+                            </label>
+                            <!-- <button
+                                type="button"
+                                class="btn btn-label-secondary account-image-reset mb-3 btn-page-block-multiple"
+                            >
+                                <i class="ti ti-refresh-dot d-block d-sm-none"></i>
+                                <span class="d-none d-sm-block">Reset</span>
+                            </button> -->
+
+                            <div class="text-muted">
+                                Allowed JPG, GIF or PNG.
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+                        <hr class="my-0" />
+                        <div class="card-body">
+                            <form id="profileForm" action="javascript:;" method="POST">
+                                <div class="row">
+                                    <div class="mb-3 col-md-6">
+                                        <label for="first_name" class="form-label">First Name</label>
+                                        <input
+                                        class="form-control"
+                                        type="text"
+                                        id="first_name"
+                                        name="first_name"
+                                        value="{{ request.user.first_name | default_if_none:'' }}"
+                                        autofocus
+                                        />
+                                    </div>
+                                    <div class="mb-3 col-md-6">
+                                        <label for="last_name" class="form-label">Last Name</label>
+                                        <input
+                                        class="form-control"
+                                        type="text"
+                                        name="last_name"
+                                        id="last_name"
+                                        value="{{ request.user.last_name | default_if_none:'' }}"
+                                        />
+                                    </div>
+                                    <div class="mb-3 col-md-6">
+                                        <label class="form-label" for="phone">Phone Number</label>
+                                        <div class="input-group input-group-merge">
+                                        <!-- <span class="input-group-text">US (+1)</span> -->
+                                        <input
+                                            type="text"
+                                            id="phone"
+                                            name="phone"
+                                            class="form-control"
+                                            placeholder="202 555 0111"
+                                            value="{{ request.user.profile.phone | default_if_none:'' }}"
+                                        />
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 col-md-6">
+                                        <label for="address" class="form-label">Address</label>
+                                        <input
+                                        type="text"
+                                        class="form-control"
+                                        id="address"
+                                        name="address"
+                                        placeholder="Address"
+                                        value="{{ request.user.profile.address | default_if_none:'' }}"
+                                        />
+                                    </div>
+                                    <div class="mb-3 col-md-6">
+                                        <label for="zipcode" class="form-label">Zip Code</label>
+                                        <input
+                                        type="text"
+                                        class="form-control"
+                                        id="zipcode"
+                                        name="zipcode"
+                                        placeholder="231465"
+                                        maxlength="6"
+                                        value="{{ request.user.profile.zipcode | default_if_none:'' }}"
+                                        />
+                                    </div>
+                                    <div class="mb-3 col-md-6">
+                                        <label class="form-label" for="country">Country</label>
+                                        <select id="country" class="select2 form-select">
+                                            <option value="">Select Country</option>
+                                            {% for country in countries %}
+                                                <option value="{{ country }}" {% if request.user.profile.country == country %}selected{% endif %}>{{ country }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="mb-3 col-md-6">
+                                        <label for="state" class="form-label">State</label>
+                                        <input
+                                        class="form-control"
+                                        type="text"
+                                        id="state"
+                                        name="state"
+                                        placeholder="California"
+                                        value="{{ request.user.profile.state | default_if_none:'' }}"
+                                        />
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <button type="submit" class="btn btn-primary me-2">
+                                        Save changes
+                                    </button>
+                                    <!-- <button type="reset" class="btn btn-label-secondary">
+                                        Cancel
+                                    </button> -->
+                                </div>
+                            </form>
+                        </div>
+                        <!-- /Account -->
+                    </div>
+                    <!-- <div class="card">
+                        <h5 class="card-header">Delete Account</h5>
+                        <div class="card-body">
+                        <div class="mb-3 col-12 mb-0">
+                            <div class="alert alert-warning">
+                            <h5 class="alert-heading mb-1">
+                                Are you sure you want to delete your account?
+                            </h5>
+                            <p class="mb-0">
+                                Once you delete your account, there is no going back. Please be
+                                certain.
+                            </p>
+                            </div>
+                        </div>
+                        <form id="formAccountDeactivation" onsubmit="return false">
+                            <div class="form-check mb-4">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                name="accountActivation"
+                                id="accountActivation"
+                            />
+                            <label class="form-check-label" for="accountActivation"
+                                >I confirm my account deactivation</label
+                            >
+                            </div>
+                            <button type="submit" class="btn btn-danger deactivate-account">
+                            Deactivate Account
+                            </button>
+                        </form>
+                        </div>
+                    </div> -->
+                </div>
+                <!-- ACCOUNT/PROFILE FORM ENDS HERE -->
+
+                <!-- SECURITY/PASS CHANGE FORM STARTS HERE -->
+                <div class="tab-pane fade" id="security_card" role="tabpanel" aria-labelledby="security_tab">
+                    <!-- Change Password -->
+                    <div class="card mb-4">
+                        <h5 class="card-header">Change Password</h5>
+                        <div class="card-body">
+                        <form action="javascript:;" method="POST" id="changePass">
+                            <div class="row">
+                            <div class="mb-3 col-md-6 form-password-toggle">
+                                <label class="form-label" for="currentPassword">Current Password</label>
+                                <div class="input-group input-group-merge">
+                                <input
+                                    class="form-control"
+                                    type="password"
+                                    name="currentPassword"
+                                    id="currentPassword"
+                                    placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
+                                    required
+                                />
+                                <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                                </div>
+                            </div>
+                            </div>
+                            <div class="row">
+                            <div class="mb-3 col-md-6 form-password-toggle">
+                                <label class="form-label" for="password">New Password</label>
+                                <div class="input-group input-group-merge">
+                                <input
+                                    class="form-control"
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
+                                    required
+                                />
+                                <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                                </div>
+                            </div>
+
+                            <div class="mb-3 col-md-6 form-password-toggle">
+                                <label class="form-label" for="confirmPassword">Confirm New Password</label>
+                                <div class="input-group input-group-merge">
+                                <input
+                                    class="form-control"
+                                    type="password"
+                                    name="confirmPassword"
+                                    id="confirmPassword"
+                                    placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
+                                    required
+                                />
+                                <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-4">
+                                <h6>Password Requirements:</h6>
+                                <ul class="ps-3 mb-0">
+                                <li class="mb-1">Minimum 8 characters long - the more, the better</li>
+                                <li class="mb-1">At least one lowercase character</li>
+                                <li>At least one number, symbol, or whitespace character</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <button type="submit" class="btn btn-primary me-2">Save changes</button>
+                                <button type="reset" class="btn btn-label-secondary">Cancel</button>
+                            </div>
+                            </div>
+                        </form>
+                        </div>
+                    </div>
+                    <!--/ Change Password -->
+                </div>   
+                <!-- SECURITY/PASS CHANGE FORM ENDS HERE -->
+            </div>
+
+            
+        </div>
+    </div>
+</div>
+<!-- IMAGE UPLOADING SCRIPTS STARTS HERE -->
+<script>
+    const imageArea = document.getElementById('upload');    
+    imageArea.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (file && file.type.startsWith('image/')) {
+        displayImage(file);
+        } else {
+        console.log("Selected file is not an image");
+        }
+    });
+
+    function displayImage(source) {
+        showLoader();
+        const img = document.createElement('img');
+        
+        if (source instanceof File) {
+            img.src = URL.createObjectURL(source);
+        } else if (typeof source === 'string') {
+            img.src = source;
+        }
+    
+        imageArea.textContent = '';
+        imageArea.appendChild(img);
+    
+        // alert("Image selected!");
+    
+        if (source instanceof File) { // Ensure it's a file before uploading
+            var formData = new FormData();
+            formData.append('image', source);  // Use 'source' instead of 'file'
+    
+            $.ajax({
+                type: 'POST',
+                url: "{% url 'dashboard:upload_profile_image' %}",
+                data: formData,
+                processData: false,
+                contentType: false,
+                headers: {
+                    'X-CSRFToken': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (response) {
+                    if (response.status === 'success') {
+                        //document.getElementById('uploadedAvatar').src = response.image_url;
+                        hideLoader();
+                        window.location.reload();
+                        toastr.success("Message", "Image updated successfully");
+                    } else {
+                        //alert(response.message);
+                        toastr.error("Message","Error uploading image");
+                    }
+                },
+                error: function () {
+                    //alert('Error uploading image');
+                    toastr.error("Message", "Error uploading image");
+                }
+            });
+        }
+
+    }
+</script>
+<!-- IMAGE UPLOADING SCRIPTS ENDS HERE -->
+
+<!-- PASSWORD CHANGE SCRIPTS STARTS HERE -->
+<script>
+    $(document).ready(function() {
+        $('#changePass').on('submit', function(e) {
+            showLoader();
+            e.preventDefault(); // Prevent default form submission
+    
+            var password = $('#password').val();
+            var confirmPassword = $('#confirmPassword').val();
+            var currentPassword = $('#currentPassword').val();
+    
+            // AJAX request
+            $.ajax({
+                type: 'POST',
+                url: "{% url 'dashboard:change_password' %}",  // Use underscore, not hyphen
+                data: {
+                    'password': password,
+                    'confirmPassword': confirmPassword,
+                    'currentPassword': currentPassword,
+                },
+                headers: {
+                    'X-CSRFToken': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(response) {
+                    if (response.status === 'success') {
+                        toastr.success("Message", response.message);
+                        $('#password').val('');
+                        $('#confirmPassword').val('');
+                        $('#currentPassword').val('');
+                        hideLoader();
+                    } else {
+                        toastr.error("Error", response.message);
+                        hideLoader();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    // Parse the JSON response from the server if available
+                    var response = xhr.responseJSON || {};
+                    var message = response.message || 'An unexpected error occurred';
+                    toastr.error("Error", message);
+                    hideLoader();
+                },
+            });
+        });
+    });
+</script>
+<!-- PASSWORD CHANGE SCRIPTS ENDS HERE -->
+
+<!-- PROFILE UPDATE SCRIPTS STARTS HERE -->
+<script>
+    $(document).ready(function() {
+        $('#profileForm').on('submit', function(e) {
+            showLoader();
+            e.preventDefault(); // Prevent default form submission
+    
+            // Create FormData object
+            var formData = new FormData();
+            formData.append('first_name', $('#first_name').val());
+            formData.append('last_name', $('#last_name').val());
+            formData.append('phone', $('#phone').val());
+            formData.append('address', $('#address').val());
+            formData.append('city', $('#city').val());
+            formData.append('zipcode', $('#zipcode').val());
+            formData.append('state', $('#state').val());
+            formData.append('country', $('#country').val());
+    
+            formData.append('csrfmiddlewaretoken', $('meta[name="csrf-token"]').attr('content'));
+    
+            // AJAX request
+            $.ajax({
+                type: 'POST',
+                url: "{% url 'dashboard:update_profile' %}",
+                data: formData,
+                processData: false, // Prevent jQuery from processing the data
+                contentType: false, // Let the browser set the content type
+                success: function(response) {
+                    if (response.status === 'success') {
+                        toastr.success("Message", response.message);
+                    } else {
+                        toastr.error("Error", response.message);
+                    }
+                    hideLoader();
+                },
+                error: function(xhr) {
+                    var response = xhr.responseJSON || {};
+                    var message = response.message || 'An unexpected error occurred';
+                    toastr.error("Error", message);
+                    hideLoader();
+                }
+            });
+        });
+    });
+
+</script>
+<!-- PROFILE UPDATE SCRIPTS ENDS HERE -->
+{% endblock content %}

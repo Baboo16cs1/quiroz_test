@@ -1,0 +1,306 @@
+{% extends 'layouts/front_main/front_main.html' %}
+{% block content %}
+{% load static %}
+    <section class="about-sec shop-sec d-flex align-items-center justify-content-center">
+        <div class="container">
+            <div class="abt-ban-cont shp-cont position-relative text-center">
+                <h2>Checkout</h2>
+            </div>
+        </div>
+    </section>
+    <section class="bef-mar">
+        <div class="container-fluid">
+            <div class="marquee">
+                <img src="{% static 'assets/front_main/images/espon.png' %}" alt="Scrolling Image">
+                <img src="{% static 'assets/front_main/images/espon.png' %}" alt="Scrolling Image"> <!-- Duplicate the image -->
+            </div>
+        </div>
+    </section>
+
+
+
+
+    <section class="checkout_page  all-section all-side">
+        <div class="container  ">
+            <!-- <div class="col-md-12">
+                         <label for="#">Keep billing details same as shipping?</label>
+                </div> -->
+            <div class="row mt-5">
+                <div class="col-lg-7 col-md-6">
+                    <div class="billing_form">
+                        <h3><b>Billing details</b></h3>
+
+                        <form class="" id="order-form">
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label>First Name*</label>
+                                    <input type="text" id="firstname" name="order[order_firstname]" value=""
+                                        required="">
+                                </div>
+                                <div class="col-sm-6">
+                                    <label>Last Name*</label>
+                                    <input type="text" id="lastname" name="order[order_lastname]" value="" required="">
+                                </div>
+                                <!-- <div class="col-sm-12">
+                  <label>Company Name (Optional)</label>
+                  <input type="text" name="companyname">
+                </div> -->
+                                <div class="col-sm-12">
+                                    <label>Company name (Optional)</label>
+                                    <input type="text" id="country" name="order[order_country]" value="" required="">
+                                </div>
+                                <div class="col-sm-12">
+                                    <label>Country / Region *</label>
+                                    <input type="text" id="country" name="order[order_country]" value="" required="">
+                                </div>
+                                <div class="col-sm-12">
+                                    <label>Street Address*</label>
+                                    <input type="text" id="address" name="order[order_address1]" value="" required=""
+                                        placeholder="House number and street name">
+                                    <input type="text" id="address" name="order[order_address1]" value="" required=""
+                                        placeholder="Apartment, suite, unit, etc. (optional)">
+                                    <!-- <input type="text" name="add2" placeholder="Apartment, Suite, unit etc"> -->
+                                </div>
+                                <div class="col-sm-12">
+                                    <label>Town / City *</label>
+                                    <input type="text" id="city" name="order[order_city]" value="" required="">
+                                </div>
+                                <div class="col-sm-12">
+                                    <label>State*</label>
+                                    <input type="text" id="state" name="order[order_state]" value="" required="">
+                                </div>
+
+                                <div class="col-sm-12">
+                                    <label>Zip*</label>
+                                    <input type="text" id="zip" name="order[order_zip]" value="" required="">
+                                </div>
+
+                                <div class="col-sm-12">
+                                    <label>Phone*</label>
+                                    <input type="text" id="phone" name="order[order_phone]" value="" required="">
+                                </div>
+                                <div class="col-sm-12">
+                                    <label>Email Address*</label>
+                                    <input type="email" id="email" name="order[order_email]" value="" required="">
+                                </div>
+                                <div class="col-sm-12">
+                                    <h3>ADDITIONAL INFORMATION</h3>
+                                </div>
+                                <div class="col-sm-12">
+                                    <label>Order notes (optional)</label>
+                                    <textarea name="message" class="billing-message"
+                                        placeholder="Notes about your order, e.g. special notes for delivery."></textarea>
+                                </div>
+
+                                <div class="col-sm-12">
+                                    <input type="submit" value="submit" class="chk-fr">
+                                </div>
+
+                            </div>
+                        </form>
+                        <!-- <div class="col-sm-12">
+            <label>Payement*</label>
+            <div class="">
+              <form data-v-44ec472e="" id="payment-form" method="POST" action="https://demolinks2.com/walande_corrier/checkout/stripe_payment">
+                <div id="card-element" class="payment-input">
+                </div>
+                <div data-v-44ec472e="" id="card-errors" style="color:red;" role="alert"></div>
+                <button style="display: none" data-v-44ec472e="" type="submit" id="asdasd"></button>
+              </form>
+            </div>
+          </div> -->
+                    </div>
+                    <!-- <div class="col-md-12"> -->
+                    <div class="row">
+                        <div class="frm-bill">
+                            <input id="input-sameasshipping' %}" type="checkbox" checked="" value="true">
+                            <label class="abcd" for="#">Keep billing details same as shipping?</label>
+                        </div>
+                        <!-- </div> -->
+                        <div id="billing_detail" class="billing_form" style="display:none;">
+                            <h3><b>Billing Details</b></h3>
+
+                            <form class="" id="billing-form">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <label>First Name*</label>
+                                        <input type="text" id="billing_firstname" name="order[order_billing_firstname]"
+                                            required="">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label>Last Name*</label>
+                                        <input type="text" id="billing_lastname" name="order[order_billing_lastname]"
+                                            required="">
+                                    </div>
+                                    <!-- <div class="col-sm-12">
+                  <label>Company Name (Optional)</label>
+                  <input type="text" name="companyname">
+                </div> -->
+                                    <div class="col-sm-12">
+                                        <label>Country / Region *</label>
+                                        <input type="text" id="billing_country" name="order[order_billing_country]"
+                                            required="">
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <label>Street Address*</label>
+                                        <input type="text" id="billing_address" name="order[order_billing_address]"
+                                            required="">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label>Town / City *</label>
+                                        <input type="text" id="billing_city" name="order[order_billing_city]"
+                                            required="">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label>State*</label>
+                                        <input type="text" id="billing_state" name="order[order_billing_state]"
+                                            required="">
+                                    </div>
+
+                                    <div class="col-sm-6">
+                                        <label>Zip*</label>
+                                        <input type="text" id="billing_zip" name="order[order_billing_zip]" required="">
+                                    </div>
+
+                                    <div class="col-sm-6">
+                                        <label>Phone*</label>
+                                        <input type="text" id="billing_phone" name="order[order_billing_phone]"
+                                            required="">
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <label>Email Address*</label>
+                                        <input type="email" id="billing_email" name="order[order_billing_email]"
+                                            required="">
+                                    </div>
+
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class=" col-lg-5 col-md-6">
+                    <div class="cart_sidebar">
+                        <h3>YOUR ORDER</h3>
+
+                        <div class="prd">
+                            <h3>Product</h3>
+                            <h3>Subtotal</h3>
+                        </div>
+
+                        <div class="ctr-bk">
+                            <ul class="cart_lst">
+                                <li>
+                                    Autumn Glow Tea Light<span>$
+                                        14.00 </span>
+                                </li>
+
+
+                            </ul>
+
+
+                            <h5 class="h-ship mt-1" id="shipping-cost">Subtotal
+                                <span class="chk-price"> $17.00 </span>
+                            </h5>
+                            <h5 class="h-shitol" id="">Total <span class="chk-price">
+                                    $17.00 </span>
+                            </h5>
+                        </div>
+                        <div class="woocommerce-info hidden-notice">
+                            <i class="fa-solid fa-exclamation"></i>
+
+                            <span>
+                                Sorry, it seems that there are no available payment methods. Please contact us if you
+                                require assistance or wish to make alternate arrangements.
+                            </span>
+
+                        </div>
+
+
+                        <a href="javascript:();" id="btn-order1" class="checkout_btn mt-4 btn13">Place Order</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+
+
+
+
+    <section class="people-sy position-relative al-sec">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7 col-md-7 col-sm-12">
+                    <div class="owl-carousel owl-theme testim">
+                        <div class="item">
+                            <div class="tsti-innr position-relative">
+                                <span class="qote"><img src="{% static 'assets/front_main/images/quote.png' %}" alt=""></span>
+                                <h6>Testimonials</h6>
+                                <h3 class="mid-hd">People Says</h3>
+                                <div class="tst-vid d-block d-lg-flex d-md-flex align-items-center">
+                                    <div class="vid-box">
+                                        <img src="{% static 'assets/front_main/images/pep1.png' %}" alt="">
+                                    </div>
+                                    <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
+                                        Ipsum has been the industry's standard dummy text ever since the 1500s, when an
+                                        unknown printer took a galley of type and scrambled it to make a type specimen
+                                        book. It has survived not only five centuries, but also the leap into electronic
+                                        typesetting, remaining essentially unchanged.</p>
+                                </div>
+                                <h5 class="nam-tst">Sam Peters <span>CEO</span></h5>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="tsti-innr position-relative">
+                                <span class="qote"><img src="{% static 'assets/front_main/images/quote.png' %}" alt=""></span>
+                                <h6>Testimonials</h6>
+                                <h3 class="mid-hd">People Says</h3>
+                                <div class="tst-vid d-flex align-items-center">
+                                    <div class="vid-box">
+                                        <img src="{% static 'assets/front_main/images/pep1.png' %}" alt="">
+                                    </div>
+                                    <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
+                                        Ipsum has been the industry's standard dummy text ever since the 1500s, when an
+                                        unknown printer took a galley of type and scrambled it to make a type specimen
+                                        book. It has survived not only five centuries, but also the leap into electronic
+                                        typesetting, remaining essentially unchanged.</p>
+                                </div>
+                                <h5 class="nam-tst">Sam Peters <span>CEO</span></h5>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="tsti-innr position-relative">
+                                <span class="qote"><img src="{% static 'assets/front_main/images/quote.png' %}" alt=""></span>
+                                <h6>Testimonials</h6>
+                                <h3 class="mid-hd">People Says</h3>
+                                <div class="tst-vid d-flex align-items-center">
+                                    <div class="vid-box">
+                                        <img src="{% static 'assets/front_main/images/pep1.png' %}" alt="">
+                                    </div>
+                                    <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
+                                        Ipsum has been the industry's standard dummy text ever since the 1500s, when an
+                                        unknown printer took a galley of type and scrambled it to make a type specimen
+                                        book. It has survived not only five centuries, but also the leap into electronic
+                                        typesetting, remaining essentially unchanged.</p>
+                                </div>
+                                <h5 class="nam-tst">Sam Peters <span>CEO</span></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5 col-md-5 col-sm-12">
+                    <div class="pop-vd position-relative">
+                        <img src="{% static 'assets/front_main/images/shw-rel.png' %}" alt="">
+                        <a href="https://www.youtube.com/watch?v=K4TOrB7at0Y" data-fancybox class="vido-btn"><img
+                                src="{% static 'assets/front_main/images/shw-vid.png' %}" alt=""></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

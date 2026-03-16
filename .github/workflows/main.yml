@@ -1,0 +1,64 @@
+name: Deploy to cPanel
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    environment: demo
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Configure SSH
+        run: |
+          eval $(ssh-agent -s)
+          
+          mkdir -p ~/.ssh
+          touch ~/.ssh/known_hosts
+          ssh-keyscan -t rsa -p 22 192.64.112.183 >> ~/.ssh/known_hosts
+          
+          # Set the SSH_PRIVATE_KEY variable from the GitHub secret
+          SSH_PRIVATE_KEY="${{ secrets.SSH_PRIVATE_KEY }}"
+          
+          # Add the SSH private key to the agent
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-add ~/.ssh/id_rsa
+
+      - name: Check SSH connection
+        run: |
+          ssh -p 22 demoviewer4@192.64.112.183 "echo SSH connection successful"
+
+      - name: Truncate Database and Import SQL
+        run: |
+          # Specify the database you want to work with
+          DATABASE_NAME="demoviewer4_boilerplate"
+
+          # Truncate the database
+          ssh -p 22 demoviewer4@192.64.112.183 "mysql -u $DATABASE_NAME -p'${{ secrets.DB_PASS }}' -e 'DROP DATABASE IF EXISTS $DATABASE_NAME; CREATE DATABASE $DATABASE_NAME;'"
+          
+          # Import the SQL file from the root of the repository
+          scp -P 22 live_db/db.sql demoviewer4@192.64.112.183:/home/demoviewer4/db.sql
+          ssh -p 22 demoviewer4@192.64.112.183 "mysql -u $DATABASE_NAME -p'${{ secrets.DB_PASS }}' $DATABASE_NAME < /home/demoviewer4/db.sql"
+          
+      - name: Deploy to cPanel
+        run: |
+          ssh -v -o UserKnownHostsFile=~/.ssh/known_hosts -p 22 demoviewer4@192.64.112.183 "cd /home/demoviewer4/cs.demoviewer4.com/boilerplate && 
+          git pull &&
+          python3 -m venv .venv &&
+          source .venv/bin/activate &&
+          pip install pipenv &&
+          pipenv install &&
+          python3 manage.py collectstatic --noinput &&
+          touch tmp/restart.txt"
+
+      # Stop the SSH tunnel after completing the steps
+      # - name: Stop SSH Tunnel
+      #   run: |
+      #     pkill -f "ssh -fN -L 3306:127.0.0.1:3306 -p 22 demoviewer4@192.64.112.183"

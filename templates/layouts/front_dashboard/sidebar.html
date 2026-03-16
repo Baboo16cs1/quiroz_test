@@ -1,0 +1,162 @@
+{% load static %} 
+<!-- Menu -->
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+  <div class="app-brand demo">
+    <a href="{% url 'dashboard:dashboard' %}" class="app-brand-link">
+      <span class="app-brand-logo demo">
+        <img style="max-width:100%" src="{{ site_config.logo.url }}" alt="" />
+      </span>
+      <span class="app-brand-text demo menu-text fw-bold">{{ site_config.site_name }}</span>
+    </a>
+
+    <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
+      <i class="ti menu-toggle-icon d-none d-xl-block ti-sm align-middle"></i>
+      <i class="ti ti-x d-block d-xl-none ti-sm align-middle"></i>
+    </a>
+  </div>
+
+  <div class="menu-inner-shadow"></div>
+
+  <ul class="menu-inner py-1">
+    <li class="menu-header small text-uppercase">
+      <span class="menu-header-text">Main Website</span>
+    </li>
+    <li class="menu-item">
+      <a href="{% url 'home:index'%}" target="_blank" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-lifebuoy"></i>
+        <div>View Website</div>
+      </a>
+    </li>
+    <!-- Dashboards -->
+    <li class="menu-header small text-uppercase">
+      <span class="menu-header-text">Dashboard</span>
+    </li>
+    <li class="menu-item {% if current_url == 'dashboard' %} open {% endif %}">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon tf-icons ti ti-smart-home"></i>
+        <div data-i18n="Dashboard">Dashboard</div>
+        <!-- <div class="badge bg-label-primary rounded-pill ms-auto">3</div> -->
+      </a>
+      <ul class="menu-sub">
+        <li class="menu-item {% if current_url == 'dashboard' %} active {% endif %}">
+          <a href="{%url 'dashboard:dashboard'%}" class="menu-link">
+            <div data-i18n="Analytics">Analytics</div>
+          </a>
+        </li>
+        <!-- <li class="menu-item">
+          <a href="dashboards-crm.html" class="menu-link">
+            <div data-i18n="CRM">CRM</div>
+          </a>
+        </li> -->
+      </ul>
+    </li>
+    
+    <!-- Chat managment -->
+    {% comment %} <li class="menu-header small text-uppercase">
+      <span class="menu-header-text">Chat Managment</span>
+    </li>
+
+    <li class="menu-item {% if current_url == 'private_chat' %} active {% endif %}">
+      <a href="{%url 'chat:private_chat'%}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-messages"></i>
+        <div>Chat</div>
+        <span class="badge bg-danger rounded-pill ms-auto" id="private-chat-unread-count">0</span>
+      </a>
+    </li>
+
+
+    <li class="menu-header small text-uppercase">
+      <span class="menu-header-text">Profile</span>
+    </li>
+    <li class="menu-item {% if current_url == 'profile' %} active {% endif %}">
+      <a href="{% url 'dashboard:profile'%}"class="menu-link">
+        <i class="menu-icon tf-icons ti ti-user"></i>
+        <div>Account Settings</div>
+      </a>
+    </li> {% endcomment %}
+    <!-- Chat managment -->
+
+    <!-- Misc -->
+    <!-- <li class="menu-header small text-uppercase">
+      <span class="menu-header-text">Misc</span>
+    </li>
+    <li class="menu-item">
+      <a href="javascript:void(0);" target="_blank" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-lifebuoy"></i>
+        <div data-i18n="Support">Support</div>
+      </a>
+    </li> -->
+
+       {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'dashboard:dashboard' %}">
+                                <i class="fas fa-home"></i> Dashboard
+                            </a>
+                        </li>
+                        
+                        {% if user.user_type == 'customer' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'rides:request_ride' %}">
+                                    <i class="fas fa-taxi"></i> Request Ride
+                                </a>
+                            </li>
+                        {% elif user.user_type == 'driver' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'rides:driver_online' %}">
+                                    <i class="fas fa-toggle-on"></i> Go Online
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'dashboard:ride_history' %}">
+                                <i class="fas fa-history"></i> Ride History
+                            </a>
+                        </li>
+                        
+                        {% if user.user_type == 'driver' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'dashboard:earnings' %}">
+                                    <i class="fas fa-money-bill-wave"></i> Earnings
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user"></i> {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'dashboard:profile' %}">
+                                        <i class="fas fa-user-circle"></i> Profile
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'userauth:logout' %}">
+                                        <i class="fas fa-sign-out-alt"></i> Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'userauth:login' %}">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'userauth:register' %}">
+                                <i class="fas fa-user-plus"></i> Register
+                            </a>
+                        </li>
+                    {% endif %}
+
+  </ul>
+</aside>
+<!-- / Menu -->

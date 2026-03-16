@@ -1,0 +1,786 @@
+{% extends 'layouts/front_dashboard/front_dashboard.html' %} 
+{% block content %} 
+{% load static %} 
+<style>
+    #map {
+        height: 400px;
+        width: 100%;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+    }
+    .ride-option {
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .ride-option:hover {
+        border-color: #0d6efd;
+        background-color: #f8f9fa;
+    }
+    .ride-option.selected {
+        border-color: #0d6efd;
+        background-color: #e7f1ff;
+    }
+    .ride-type-icon {
+        font-size: 24px;
+        margin-right: 10px;
+    }
+    .fare-display {
+        font-size: 24px;
+        font-weight: bold;
+        color: #198754;
+    }
+    #notification-panel {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        width: 350px;
+        z-index: 1000;
+    }
+    .notification {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        margin-bottom: 10px;
+        padding: 15px;
+        border-left: 4px solid #0d6efd;
+        animation: slideIn 0.3s;
+    }
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+</style>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-map-marker-alt"></i> Request a Ride</h4>
+            </div>
+            <div class="card-body">
+                <!-- Map -->
+                <div id="map"></div>
+                
+                <!-- Ride Details Form -->
+                <form id="rideRequestForm">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Pickup Location</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-map-pin"></i></span>
+                                <input type="text" id="pickupInput" class="form-control" placeholder="Enter pickup address" required>
+                                <button class="btn btn-outline-secondary" type="button" id="currentLocationBtn">
+                                    <i class="fas fa-location-arrow"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" id="pickupLat" name="pickup_lat">
+                            <input type="hidden" id="pickupLng" name="pickup_lng">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Destination</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-flag-checkered"></i></span>
+                                <input type="text" id="destinationInput" class="form-control" placeholder="Enter destination" required>
+                            </div>
+                            <input type="hidden" id="destinationLat" name="destination_lat">
+                            <input type="hidden" id="destinationLng" name="destination_lng">
+                        </div>
+                    </div>
+                    
+                    <!-- Ride Type Selection -->
+                    <div class="mb-4">
+                        <h5>Select Ride Type</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="ride-option" data-type="economy" data-multiplier="1.0">
+                                    <div class="d-flex align-items-center">
+                                        <div class="ride-type-icon text-success">
+                                            <i class="fas fa-car"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">Economy</h6>
+                                            <small>Affordable everyday rides</small>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2 text-end">
+                                        <span class="fare-display">$--</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="ride-option" data-type="comfort" data-multiplier="1.3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="ride-type-icon text-primary">
+                                            <i class="fas fa-car-side"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">Comfort</h6>
+                                            <small>Extra legroom & newer cars</small>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2 text-end">
+                                        <span class="fare-display">$--</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="ride-option" data-type="premium" data-multiplier="1.8">
+                                    <div class="d-flex align-items-center">
+                                        <div class="ride-type-icon text-warning">
+                                            <i class="fas fa-crown"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">Premium</h6>
+                                            <small>High-end luxury vehicles</small>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2 text-end">
+                                        <span class="fare-display">$--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Ride Summary -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5>Ride Summary</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Distance:</strong> <span id="distanceText">-- km</span></p>
+                                    <p><strong>Duration:</strong> <span id="durationText">-- min</span></p>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <h3 class="text-success" id="totalFare">$--</h3>
+                                    <small class="text-muted">Inclusive of all charges</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="requestRideBtn" disabled>
+                            <i class="fas fa-search"></i> Find Drivers
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Sidebar - Status -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Ride Status</h5>
+            </div>
+            <div class="card-body">
+                <div id="rideStatus">
+                    <div class="text-center py-5">
+                        <i class="fas fa-car fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No active ride</p>
+                    </div>
+                </div>
+                
+                <!-- Driver Info (when ride accepted) -->
+                <div id="driverInfo" class="d-none">
+                    <div class="text-center mb-3">
+                        <img src="{% static 'images/default-driver.jpg' %}" class="rounded-circle mb-2" width="80" height="80">
+                        <h5 id="driverName">Driver Name</h5>
+                        <div class="mb-2">
+                            <span class="badge bg-warning" id="driverRating">4.5 ⭐</span>
+                            <span class="badge bg-secondary" id="driverRides">100+ rides</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <p><i class="fas fa-car"></i> <strong>Vehicle:</strong> <span id="vehicleInfo">Toyota Prius - ABC123</span></p>
+                        <p><i class="fas fa-phone"></i> <strong>Contact:</strong> <span id="driverPhone">+1 234 567 8900</span></p>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-clock"></i> <strong>ETA:</strong> <span id="etaTime">5 minutes</span>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success" id="callDriverBtn">
+                            <i class="fas fa-phone"></i> Call Driver
+                        </button>
+                        <button class="btn btn-warning" id="cancelRideBtn">
+                            <i class="fas fa-times"></i> Cancel Ride
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Nearby Drivers -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-taxi"></i> Nearby Drivers</h5>
+            </div>
+            <div class="card-body">
+                <div id="nearbyDrivers">
+                    <p class="text-muted text-center">Search for drivers to see availability</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notification Panel -->
+<div id="notification-panel"></div>
+
+<!-- Ride Tracking Modal -->
+<div class="modal fade" id="rideTrackingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Track Your Ride</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="trackingMap" style="height: 400px;"></div>
+                <div class="mt-3">
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar" id="rideProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <span>Pickup</span>
+                        <span>On the way</span>
+                        <span>Destination</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // Initialize variables
+    let map;
+    let directionsService;
+    let directionsRenderer;
+    let pickupMarker;
+    let destinationMarker;
+    let selectedRideType = 'economy';
+    let rideMultiplier = 1.0;
+    let currentRideId = null;
+    let pusher = null;
+    let customerChannel = null;
+    let trackingInterval = null;
+    
+    // Base fare calculation
+    const BASE_FARE = 2.50;
+    const PER_KM_RATE = 1.20;
+    const PER_MINUTE_RATE = 0.30;
+    
+    // Initialize map
+    function initMap() {
+        map = new google.maps.Map(document.getElementById("map"), {
+            center: { lat: 40.7128, lng: -74.0060 }, // Default to NYC
+            zoom: 13,
+        });
+        
+        directionsService = new google.maps.DirectionsService();
+        directionsRenderer = new google.maps.DirectionsRenderer({
+            map: map,
+            suppressMarkers: true
+        });
+        
+        // Initialize autocomplete
+        const pickupInput = document.getElementById("pickupInput");
+        const destinationInput = document.getElementById("destinationInput");
+        
+        const pickupAutocomplete = new google.maps.places.Autocomplete(pickupInput);
+        const destinationAutocomplete = new google.maps.places.Autocomplete(destinationInput);
+        
+        // Add markers when places are selected
+        pickupAutocomplete.addListener("place_changed", () => {
+            const place = pickupAutocomplete.getPlace();
+            if (!place.geometry) return;
+            
+            updatePickupLocation(place.geometry.location.lat(), place.geometry.location.lng());
+            calculateRoute();
+        });
+        
+        destinationAutocomplete.addListener("place_changed", () => {
+            const place = destinationAutocomplete.getPlace();
+            if (!place.geometry) return;
+            
+            updateDestinationLocation(place.geometry.location.lat(), place.geometry.location.lng());
+            calculateRoute();
+        });
+        
+        // Current location button
+        document.getElementById("currentLocationBtn").addEventListener("click", getCurrentLocation);
+        
+        // Ride type selection
+        document.querySelectorAll('.ride-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.ride-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                
+                selectedRideType = this.dataset.type;
+                rideMultiplier = parseFloat(this.dataset.multiplier);
+                calculateFare();
+            });
+        });
+        
+        // Initialize Pusher
+        initPusher();
+    }
+    
+    // Get current location
+    function getCurrentLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    // Reverse geocode to get address
+                    const geocoder = new google.maps.Geocoder();
+                    geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+                        if (status === "OK" && results[0]) {
+                            document.getElementById("pickupInput").value = results[0].formatted_address;
+                            updatePickupLocation(lat, lng);
+                            calculateRoute();
+                        }
+                    });
+                },
+                (error) => {
+                    showNotification("Unable to get your location", "error");
+                }
+            );
+        } else {
+            showNotification("Geolocation is not supported by your browser", "error");
+        }
+    }
+    
+    // Update pickup location
+    function updatePickupLocation(lat, lng) {
+        document.getElementById("pickupLat").value = lat;
+        document.getElementById("pickupLng").value = lng;
+        
+        // Update or create marker
+        if (!pickupMarker) {
+            pickupMarker = new google.maps.Marker({
+                position: { lat, lng },
+                map: map,
+                title: "Pickup Location",
+                icon: {
+                    url: "http://maps.google.com/mapfiles/ms/icons/green-dot.png"
+                }
+            });
+        } else {
+            pickupMarker.setPosition({ lat, lng });
+        }
+    }
+    
+    // Update destination location
+    function updateDestinationLocation(lat, lng) {
+        document.getElementById("destinationLat").value = lat;
+        document.getElementById("destinationLng").value = lng;
+        
+        // Update or create marker
+        if (!destinationMarker) {
+            destinationMarker = new google.maps.Marker({
+                position: { lat, lng },
+                map: map,
+                title: "Destination",
+                icon: {
+                    url: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+                }
+            });
+        } else {
+            destinationMarker.setPosition({ lat, lng });
+        }
+    }
+    
+    // Calculate route and fare
+    function calculateRoute() {
+        const pickupLat = document.getElementById("pickupLat").value;
+        const pickupLng = document.getElementById("pickupLng").value;
+        const destLat = document.getElementById("destinationLat").value;
+        const destLng = document.getElementById("destinationLng").value;
+        
+        if (!pickupLat || !pickupLng || !destLat || !destLng) {
+            return;
+        }
+        
+        const origin = new google.maps.LatLng(parseFloat(pickupLat), parseFloat(pickupLng));
+        const destination = new google.maps.LatLng(parseFloat(destLat), parseFloat(destLng));
+        
+        const request = {
+            origin: origin,
+            destination: destination,
+            travelMode: google.maps.TravelMode.DRIVING
+        };
+        
+        directionsService.route(request, (result, status) => {
+            if (status === "OK") {
+                directionsRenderer.setDirections(result);
+                
+                const route = result.routes[0].legs[0];
+                const distanceKm = route.distance.value / 1000;
+                const durationMinutes = Math.ceil(route.duration.value / 60);
+                
+                // Update UI
+                document.getElementById("distanceText").textContent = distanceKm.toFixed(1) + " km";
+                document.getElementById("durationText").textContent = durationMinutes + " min";
+                
+                // Calculate fare
+                calculateFare(distanceKm, durationMinutes);
+                
+                // Enable request button
+                document.getElementById("requestRideBtn").disabled = false;
+            }
+        });
+    }
+    
+    // Calculate fare
+    function calculateFare(distanceKm = 0, durationMinutes = 0) {
+        if (distanceKm === 0) {
+            // Get values from UI
+            const distanceText = document.getElementById("distanceText").textContent;
+            const durationText = document.getElementById("durationText").textContent;
+            
+            distanceKm = parseFloat(distanceText) || 0;
+            durationMinutes = parseInt(durationText) || 0;
+        }
+        
+        let fare = BASE_FARE + (distanceKm * PER_KM_RATE) + (durationMinutes * PER_MINUTE_RATE);
+        fare = fare * rideMultiplier;
+        
+        // Update fare displays
+        const fareDisplay = "$" + fare.toFixed(2);
+        document.getElementById("totalFare").textContent = fareDisplay;
+        
+        // Update ride option fares
+        document.querySelectorAll('.ride-option').forEach(option => {
+            const multiplier = parseFloat(option.dataset.multiplier);
+            const optionFare = (BASE_FARE + (distanceKm * PER_KM_RATE) + (durationMinutes * PER_MINUTE_RATE)) * multiplier;
+            option.querySelector('.fare-display').textContent = "$" + optionFare.toFixed(2);
+        });
+    }
+    
+    // Initialize Pusher
+    function initPusher() {
+        pusher = new Pusher('{{ PUSHER_KEY }}', {
+            cluster: '{{ PUSHER_CLUSTER }}',
+            authEndpoint: '{% url "rides:pusher_auth" %}',
+            auth: {
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            }
+        });
+        
+        // Subscribe to customer channel
+        customerChannel = pusher.subscribe('private-customer-{{ user.id }}');
+        
+        // Bind to events
+        customerChannel.bind('ride_accepted', (data) => {
+            handleRideAccepted(data);
+        });
+        
+        customerChannel.bind('driver_location_update', (data) => {
+            handleDriverLocationUpdate(data);
+        });
+        
+        customerChannel.bind('ride_started', (data) => {
+            handleRideStarted(data);
+        });
+        
+        customerChannel.bind('ride_completed', (data) => {
+            handleRideCompleted(data);
+        });
+        
+        customerChannel.bind('ride_cancelled', (data) => {
+            handleRideCancelled(data);
+        });
+    }
+    
+    // Handle ride request submission
+    document.getElementById('rideRequestForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            pickup_address: document.getElementById('pickupInput').value,
+            pickup_lat: document.getElementById('pickupLat').value,
+            pickup_lng: document.getElementById('pickupLng').value,
+            destination_address: document.getElementById('destinationInput').value,
+            destination_lat: document.getElementById('destinationLat').value,
+            destination_lng: document.getElementById('destinationLng').value,
+            distance_km: parseFloat(document.getElementById('distanceText').textContent),
+            eta_minutes: parseInt(document.getElementById('durationText').textContent),
+            ride_type: selectedRideType,
+            fare: parseFloat(document.getElementById('totalFare').textContent.replace('$', ''))
+        };
+        
+        try {
+            const response = await fetch('{% url "rides:api_request_ride" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                currentRideId = data.ride_id;
+                showNotification('Finding nearby drivers...', 'info');
+                
+                // Update ride status
+                document.getElementById('rideStatus').innerHTML = `
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-search"></i> Searching for Drivers</h6>
+                        <p class="mb-0">We've notified ${data.drivers_notified} drivers in your area</p>
+                        <div class="progress mt-2">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                `;
+                
+                // Disable form
+                document.getElementById('requestRideBtn').disabled = true;
+                document.getElementById('requestRideBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+            } else {
+                showNotification(data.error || 'Failed to request ride', 'error');
+            }
+        } catch (error) {
+            showNotification('Error requesting ride', 'error');
+            console.error(error);
+        }
+    });
+    
+    // Handle ride accepted
+    function handleRideAccepted(data) {
+        showNotification('Driver found! Ride accepted.', 'success');
+        
+        // Update UI
+        document.getElementById('rideStatus').innerHTML = `
+            <div class="alert alert-success">
+                <h6><i class="fas fa-check-circle"></i> Ride Accepted!</h6>
+                <p class="mb-1">Driver: ${data.driver_name}</p>
+                <p class="mb-1">ETA: ${data.eta_minutes} minutes</p>
+                <p class="mb-0">Vehicle: ${data.vehicle_info}</p>
+            </div>
+        `;
+        
+        // Show driver info
+        document.getElementById('driverInfo').classList.remove('d-none');
+        document.getElementById('driverName').textContent = data.driver_name;
+        document.getElementById('driverRating').textContent = data.driver_rating + ' ⭐';
+        document.getElementById('vehicleInfo').textContent = data.vehicle_info;
+        document.getElementById('etaTime').textContent = data.eta_minutes + ' minutes';
+        
+        // Start tracking
+        startRideTracking(data.ride_id);
+    }
+    
+    // Handle driver location update
+    function handleDriverLocationUpdate(data) {
+        // Update driver location on tracking map if tracking is active
+        if (window.trackingMap && data.ride_id === currentRideId) {
+            updateDriverPositionOnMap(data.lat, data.lng);
+        }
+        
+        // Update ETA
+        if (data.eta_minutes) {
+            document.getElementById('etaTime').textContent = data.eta_minutes + ' minutes';
+        }
+    }
+    
+    // Start ride tracking
+    function startRideTracking(rideId) {
+        // Show tracking modal
+        const modal = new bootstrap.Modal(document.getElementById('rideTrackingModal'));
+        modal.show();
+        
+        // Initialize tracking map
+        initTrackingMap();
+        
+        // Start polling for ride updates
+        trackingInterval = setInterval(() => {
+            fetchRideStatus(rideId);
+        }, 5000);
+    }
+    
+    // Initialize tracking map
+    function initTrackingMap() {
+        const trackingMap = new google.maps.Map(document.getElementById("trackingMap"), {
+            zoom: 14,
+            center: { lat: parseFloat(document.getElementById('pickupLat').value), 
+                     lng: parseFloat(document.getElementById('pickupLng').value) }
+        });
+        
+        // Store in window for access from other functions
+        window.trackingMap = trackingMap;
+        
+        // Add pickup and destination markers
+        new google.maps.Marker({
+            position: { 
+                lat: parseFloat(document.getElementById('pickupLat').value), 
+                lng: parseFloat(document.getElementById('pickupLng').value) 
+            },
+            map: trackingMap,
+            title: "Pickup",
+            icon: {
+                url: "http://maps.google.com/mapfiles/ms/icons/green-dot.png"
+            }
+        });
+        
+        new google.maps.Marker({
+            position: { 
+                lat: parseFloat(document.getElementById('destinationLat').value), 
+                lng: parseFloat(document.getElementById('destinationLng').value) 
+            },
+            map: trackingMap,
+            title: "Destination",
+            icon: {
+                url: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+            }
+        });
+    }
+    
+    // Update driver position on tracking map
+    function updateDriverPositionOnMap(lat, lng) {
+        if (!window.driverMarker) {
+            window.driverMarker = new google.maps.Marker({
+                position: { lat, lng },
+                map: window.trackingMap,
+                title: "Driver",
+                icon: {
+                    url: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+                }
+            });
+        } else {
+            window.driverMarker.setPosition({ lat, lng });
+        }
+        
+        // Center map on driver
+        window.trackingMap.panTo({ lat, lng });
+    }
+    
+    // Fetch ride status
+    async function fetchRideStatus(rideId) {
+        try {
+            const response = await fetch(`{% url "rides:api_ride_status" %}?ride_id=${rideId}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                // Update progress bar
+                const progress = calculateRideProgress(data.status);
+                document.getElementById('rideProgress').style.width = progress + '%';
+            }
+        } catch (error) {
+            console.error('Error fetching ride status:', error);
+        }
+    }
+    
+    // Calculate ride progress
+    function calculateRideProgress(status) {
+        const progressMap = {
+            'accepted': 25,
+            'arrived': 50,
+            'started': 75,
+            'completed': 100
+        };
+        return progressMap[status] || 0;
+    }
+    
+    // Show notification
+    function showNotification(message, type = 'info') {
+        const panel = document.getElementById('notification-panel');
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+        
+        // Set color based on type
+        const colors = {
+            'success': '#28a745',
+            'error': '#dc3545',
+            'warning': '#ffc107',
+            'info': '#17a2b8'
+        };
+        
+        notification.style.borderLeftColor = colors[type] || colors.info;
+        notification.innerHTML = `
+            <div class="d-flex justify-content-between">
+                <strong>${type.charAt(0).toUpperCase() + type.slice(1)}</strong>
+                <button type="button" class="btn-close btn-sm" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+            <p class="mb-0 mt-1">${message}</p>
+        `;
+        
+        panel.appendChild(notification);
+        
+        // Auto-remove after 5 seconds
+        setTimeout(() => {
+            if (notification.parentElement) {
+                notification.remove();
+            }
+        }, 5000);
+    }
+    
+    // Get CSRF token cookie
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        // Default select economy
+        document.querySelector('.ride-option[data-type="economy"]').click();
+        
+        // Initialize form validation
+        const form = document.getElementById('rideRequestForm');
+        const inputs = form.querySelectorAll('input, select, textarea');
+        
+        inputs.forEach(input => {
+            input.addEventListener('change', function() {
+                checkFormValidity();
+            });
+        });
+    });
+    
+    // Check form validity
+    function checkFormValidity() {
+        const form = document.getElementById('rideRequestForm');
+        const isValid = form.checkValidity();
+        document.getElementById('requestRideBtn').disabled = !isValid;
+    }
+    
+    // Initialize map when Google Maps API is loaded
+    window.onload = initMap;
+</script>
+{% endblock %}

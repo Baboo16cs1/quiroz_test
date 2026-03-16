@@ -1,0 +1,204 @@
+{% extends 'layouts/front_main/front_main.html' %}
+{% block content %}
+{% load static %}
+    <section class="about-sec shop-sec d-flex align-items-center justify-content-center">
+        <div class="container">
+            <div class="abt-ban-cont shp-cont position-relative text-center">
+                <h2>Product Detail</h2>
+            </div>
+        </div>
+    </section>
+    <section class="bef-mar">
+        <div class="container-fluid">
+            <div class="marquee">
+                <img src="{% static 'assets/front_main/images/espon.png' %}" alt="Scrolling Image">
+                <img src="{% static 'assets/front_main/images/espon.png' %}" alt="Scrolling Image"> <!-- Duplicate the image -->
+            </div>
+        </div>
+    </section>
+
+    <section class="product-detail">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="prd-sli">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="prd-all">
+
+                                    <div class="slider-for">
+                                        <div class="item">
+                                            <div class="dt-inn">
+                                                <img src="{% static 'assets/front_main/images/p1.png' %}" alt="">
+                                            </div>
+                                        </div>
+                                        <div class="item">
+                                            <div class="dt-inn">
+                                                <img src="{% static 'assets/front_main/images/p2.png' %}" alt="">
+                                            </div>
+                                        </div>
+                                        <div class="item">
+                                            <div class="dt-inn">
+                                                <img src="{% static 'assets/front_main/images/p3.png' %}" alt="">
+                                            </div>
+                                        </div>
+                                        <div class="item">
+                                            <div class="dt-inn">
+                                                <img src="{% static 'assets/front_main/images/p3.png' %}" alt="">
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="slider-nav">
+                                        <div class="item">
+                                            <div class="dt-inn rgt-sl">
+                                                <img src="{% static 'assets/front_main/images/p1.png' %}" alt="">
+                                            </div>
+                                        </div>
+                                        <div class="item">
+                                            <div class="dt-inn rgt-sl">
+                                                <img src="{% static 'assets/front_main/images/p2.png' %}" alt="">
+                                            </div>
+                                        </div>
+                                        <div class="item">
+                                            <div class="dt-inn rgt-sl">
+                                                <img src="{% static 'assets/front_main/images/p3.png' %}" alt="">
+                                            </div>
+                                        </div>
+                                        <div class="item">
+                                            <div class="dt-inn rgt-sl">
+                                                <img src="{% static 'assets/front_main/images/p3.png' %}" alt="">
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="prd-sl-cont">
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="#">Home</a></li>
+                                <li class="breadcrumb-item"><a href="#">Products</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">Product Detail</li>
+                            </ol>
+                        </nav>
+
+                        <h5>Autumn Glow Tea Light</h5>
+                        <h6>$14.00</h6>
+
+                        <div class="st-count">
+                            <div class="counter">
+                                <button class="btn btn-link px-2"
+                                    onclick="this.parentNode.querySelector('input[type=number]').stepDown()">
+                                    <span class="" onClick='decreaseCount(event, this)'>-</span>
+                                </button>
+                                <input id="form1" min="0" name="quantity" value="1" type="number"
+                                    class="form-control form-control-sm">
+
+                                <button class="btn btn-link px-2"
+                                    onclick="this.parentNode.querySelector('input[type=number]').stepUp()">
+                                    <span class="up" onClick='increaseCount(event, this)'>+</span>
+                                </button>
+                            </div>
+                            <a href="cart.html">Add to Cart</a>
+
+
+                        </div>
+                        <a href="javascript:;" class="wish-lt"><span><i class="fa-regular fa-heart"></i></span> Add to
+                            wishlist</a>
+
+
+                        <div class="pd-des">
+                            <h5>Category:</h5>
+                            <a href="javascript:;">Decore</a>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+
+
+    <section class="people-sy position-relative al-sec">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7 col-md-7 col-sm-12">
+                    <div class="owl-carousel owl-theme testim">
+                        <div class="item">
+                            <div class="tsti-innr position-relative">
+                                <span class="qote"><img src="{% static 'assets/front_main/images/quote.png' %}" alt=""></span>
+                                <h6>Testimonials</h6>
+                                <h3 class="mid-hd">People Says</h3>
+                                <div class="tst-vid d-block d-lg-flex d-md-flex align-items-center">
+                                    <div class="vid-box">
+                                        <img src="{% static 'assets/front_main/images/pep1.png' %}" alt="">
+                                    </div>
+                                    <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
+                                        Ipsum has been the industry's standard dummy text ever since the 1500s, when an
+                                        unknown printer took a galley of type and scrambled it to make a type specimen
+                                        book. It has survived not only five centuries, but also the leap into electronic
+                                        typesetting, remaining essentially unchanged.</p>
+                                </div>
+                                <h5 class="nam-tst">Sam Peters <span>CEO</span></h5>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="tsti-innr position-relative">
+                                <span class="qote"><img src="{% static 'assets/front_main/images/quote.png' %}" alt=""></span>
+                                <h6>Testimonials</h6>
+                                <h3 class="mid-hd">People Says</h3>
+                                <div class="tst-vid d-flex align-items-center">
+                                    <div class="vid-box">
+                                        <img src="{% static 'assets/front_main/images/pep1.png' %}" alt="">
+                                    </div>
+                                    <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
+                                        Ipsum has been the industry's standard dummy text ever since the 1500s, when an
+                                        unknown printer took a galley of type and scrambled it to make a type specimen
+                                        book. It has survived not only five centuries, but also the leap into electronic
+                                        typesetting, remaining essentially unchanged.</p>
+                                </div>
+                                <h5 class="nam-tst">Sam Peters <span>CEO</span></h5>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="tsti-innr position-relative">
+                                <span class="qote"><img src="{% static 'assets/front_main/images/quote.png' %}" alt=""></span>
+                                <h6>Testimonials</h6>
+                                <h3 class="mid-hd">People Says</h3>
+                                <div class="tst-vid d-flex align-items-center">
+                                    <div class="vid-box">
+                                        <img src="{% static 'assets/front_main/images/pep1.png' %}" alt="">
+                                    </div>
+                                    <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
+                                        Ipsum has been the industry's standard dummy text ever since the 1500s, when an
+                                        unknown printer took a galley of type and scrambled it to make a type specimen
+                                        book. It has survived not only five centuries, but also the leap into electronic
+                                        typesetting, remaining essentially unchanged.</p>
+                                </div>
+                                <h5 class="nam-tst">Sam Peters <span>CEO</span></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5 col-md-5 col-sm-12">
+                    <div class="pop-vd position-relative">
+                        <img src="{% static 'assets/front_main/images/shw-rel.png' %}" alt="">
+                        <a href="https://www.youtube.com/watch?v=K4TOrB7at0Y" data-fancybox class="vido-btn"><img
+                                src="{% static 'assets/front_main/images/shw-vid.png' %}" alt=""></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

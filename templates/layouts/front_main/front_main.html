@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="shortcut icon" href="{{ site_config.favicon.url }}" type="image/x-icon">
+        {% for file in request.front_main_css_files %}
+            <link rel="stylesheet" href="{% static 'assets/front_main/css/' %}{{ file }}">
+        {% endfor %}
+        <!-- Toastr minified css -->
+        <link rel="stylesheet" href="{% static 'assets/common/css/toastr.min.css' %}">
+        <!-- <link rel="stylesheet" href="assets/css/wow.css"> -->
+        <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+        <!-- font awesome CDN  -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+        <meta name="csrf-token" content="{{ csrf_token }}">
+        <title>{% if meta_dat.title %}{{ meta_dat.title }}{% else %} {{ site_config.site_name }} {% endif %}</title>
+        <meta name="keywords" content="{% if meta_dat.keywords %}{{ meta_dat.keywords }}{% else %}{{site_config.site_name}}{% endif %}">
+        <meta name="description" content="{% if meta_dat.description %}{{ meta_dat.description }}{% else %}{{site_config.site_name}}{% endif %}">
+    </head>
+
+    <!-- REMOVE OR ADD THE BODY CLASS AS PER REQUIREMENT -->
+    <body class="position-relative">
+    <!-- ADD LOADER BELOW IF PRESENT -->
+
+    <!-- INCLUDE HEADER -->
+        {% include 'layouts/front_main/header.html' %}
+    <!-- FOOTER ENDS HERE -->
+
+    <!-- LOAD CONTENT STARTS HERE -->
+    {% block content %}
+    {% endblock content %}
+    <!-- LOAD CONTENT ENDS HERE -->
+
+    <!-- INCLUDE FOOTER -->
+    {% include 'layouts/front_main/footer.html' %}
+    <!-- FOOTER ENDS HERE -->
+    </body>
+
+    <!-- Toastr minified js -->
+    <script src="{% static 'assets/common/js/toastr.min.js' %}"></script>
+    <!-- Helper JS -->
+    <script src="{% static 'assets/common/js/helper.js' %}"></script>
+    <!-- <script src="{% static 'assets/front_main/js/bootstrap.bundle.min.js' %}"></script> -->
+    
+    <!-- COMMENT THE SCRIPT BELOW IF WANT TO DISABLE FILE LOADINGS VIA MIDDLEWARE AND LOAD THE FILES ABOVE-->
+    {% for file in request.front_main_js_files %}
+        <script src="{% static 'assets/front_main/js/' %}{{ file }}"></script>
+    {% endfor %}
+
+    <!-- ADD ADDITIONAL SCRIPTS HERE IF REQUIRED INCLUDING THE LOADER SCRIPTS-->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init();
+    </script>
+
+</html>

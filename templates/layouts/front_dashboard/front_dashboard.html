@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html
+    lang="en"
+    class="light-style layout-navbar-fixed layout-menu-fixed"
+    dir="ltr"
+    data-theme="theme-default"
+    data-assets-path="{% static 'assets/front_dashboard/' %}"
+    data-template="vertical-menu-template">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"/>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Dashboard</title>
+    <meta name="description" content="" />
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{{ site_config.favicon.url }}" />
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet"/>
+    
+    <!-- LOADING CSS HERE -->
+    {% for file in request.front_dashboard_css_files %}
+        <link rel="stylesheet" href="{% static 'assets/front_dashboard/' %}{{ file }}">
+    {% endfor %}
+    
+    <link rel="stylesheet" href="{% static 'assets/front_dashboard/vendor/css/rtl/core.css' %}" class="template-customizer-core-css">
+    <link rel="stylesheet" href="{% static 'assets/front_dashboard/vendor/css/rtl/theme-default.css' %}" class="template-customizer-theme-css">
+        <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Maps API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&libraries=places"></script>
+    <!-- Pusher -->
+    <script src="https://js.pusher.com/7.0/pusher.min.js"></script
+
+    <!-- LOADING HEADER RELATED JS HERE -->
+    {% for file in request.front_dashboard_header_js_files %}
+        <script src="{% static 'assets/front_dashboard/' %}{{ file }}"></script>
+    {% endfor %}
+    <!-- Toastr minified css -->
+    <link rel="stylesheet" href="{% static 'assets/common/css/toastr.min.css' %}">
+    <!-- <script src="https://code.jquery.com/jquery-3.7.1.js"></script> -->
+</head>
+
+<body class="">    
+    
+    <body class="">
+
+        <!-- Layout wrapper -->
+        <div class="layout-wrapper layout-content-navbar">
+            <div class="layout-container">
+
+                {% include 'layouts/front_dashboard/sidebar.html' %}
+
+                <div class="layout-page">
+                    {% include 'layouts/front_dashboard/header.html' %}
+
+                    <div class="content-wrapper">
+                        <div class="container-xxl flex-grow-1 container-p-y">
+                            {% block content %}{% endblock content %}
+                        </div>
+
+                        {% include 'layouts/front_dashboard/footer.html' %}
+                        <div class="content-backdrop fade"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="layout-overlay layout-menu-toggle"></div>
+            <div class="drag-target"></div>
+        </div>
+   
+    <!--/ Layout wrapper -->
+        
+    <!-- Toastr minified css -->
+    <script src="{% static 'assets/common/js/toastr.min.js' %}"></script>
+
+    <!-- COMMENT THE SCRIPT BELOW IF WANT TO DISABLE FILE LOADINGS VIA MIDDLEWARE AND LOAD THE FILES ABOVE-->
+    {% for file in request.front_dashboard_js_files %}
+        <script src="{% static 'assets/front_dashboard/' %}{{ file }}"></script>
+    {% endfor %}
+    <!-- LOADER SCRIPT STARTS HERE -->
+    <script>
+        function showLoader() {
+            $.blockUI({
+                message:
+                '<div class="d-flex justify-content-center"><p class="mb-0">Please wait...</p> <div class="sk-wave m-0"><div class="sk-rect sk-wave-rect"></div> <div class="sk-rect sk-wave-rect"></div> <div class="sk-rect sk-wave-rect"></div> <div class="sk-rect sk-wave-rect"></div> <div class="sk-rect sk-wave-rect"></div></div> </div>',
+                css: {
+                backgroundColor: 'transparent',
+                color: '#fff',
+                border: '0'
+                },
+                overlayCSS: {
+                opacity: 0.5
+                }
+            });
+        }
+        function hideLoader() {
+            $.unblockUI();
+        }
+    </script>
+    <!-- LOADER SCRIPT ENDS HERE -->
+
+{% comment %} pusher script start {% endcomment %}
+
+{% comment %} pusher script end {% endcomment %}
+
+</body>
+
+</html>

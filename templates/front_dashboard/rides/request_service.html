@@ -1,0 +1,1095 @@
+{% extends 'layouts/front_dashboard/front_dashboard.html' %} 
+{% block content %} 
+{% load static %} 
+<style>
+    #map {
+        height: 500px;
+        width: 100%;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+    }
+    #vehicleMap {
+        height: 300px;
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        margin-bottom: 20px;
+    }
+    .service-tab {
+        border-bottom: 3px solid transparent;
+        padding: 10px 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .service-tab.active {
+        border-bottom-color: #0d6efd;
+        background-color: #e7f1ff;
+    }
+    .vehicle-type-card {
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+        height: 100%;
+    }
+    .vehicle-type-card:hover {
+        border-color: #0d6efd;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .vehicle-type-card.selected {
+        border-color: #0d6efd;
+        background-color: #e7f1ff;
+    }
+    .vehicle-icon {
+        font-size: 32px;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+    .fare-display {
+        font-size: 20px;
+        font-weight: bold;
+        color: #198754;
+        text-align: center;
+    }
+    .capacity-badge {
+        font-size: 12px;
+        margin-right: 5px;
+    }
+    .vehicle-marker {
+        width: 40px;
+        height: 40px;
+        background-color: #0d6efd;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        border: 2px solid white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .nearby-vehicle {
+        border-left: 4px solid #0d6efd;
+        padding-left: 10px;
+        margin-bottom: 10px;
+    }
+    .service-details-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    .load-details {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+    }
+</style>
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Service Type Selection -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-concierge-bell"></i> Select Service Type</h4>
+            </div>
+            <div class="card-body">
+                <div class="d-flex mb-4">
+                    <div class="service-tab active" data-service="ride_hailing">
+                        <i class="fas fa-user-friends fa-2x mb-2"></i>
+                        <h6>Ride Hailing</h6>
+                        <small>Personal transportation</small>
+                    </div>
+                    <div class="service-tab" data-service="goods_transport">
+                        <i class="fas fa-truck-loading fa-2x mb-2"></i>
+                        <h6>Goods Transport</h6>
+                        <small>Package delivery</small>
+                    </div>
+                    <div class="service-tab" data-service="furniture_move">
+                        <i class="fas fa-couch fa-2x mb-2"></i>
+                        <h6>Furniture Moving</h6>
+                        <small>House shifting</small>
+                    </div>
+                    <div class="service-tab" data-service="package_delivery">
+                        <i class="fas fa-box fa-2x mb-2"></i>
+                        <h6>Package Delivery</h6>
+                        <small>Small parcels</small>
+                    </div>
+                </div>
+                
+                <!-- Service Details -->
+                <div id="serviceDetails">
+                    <!-- Ride Hailing Details -->
+                    <div class="service-details-card" id="rideHailingDetails">
+                        <h5><i class="fas fa-user-friends"></i> Ride Details</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Number of Passengers</label>
+                                <select class="form-select" id="passengerCount">
+                                    <option value="1">1 Passenger</option>
+                                    <option value="2">2 Passengers</option>
+                                    <option value="3">3 Passengers</option>
+                                    <option value="4">4 Passengers</option>
+                                    <option value="5">5+ Passengers</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Luggage</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="hasLuggage">
+                                    <label class="form-check-label" for="hasLuggage">
+                                        I have luggage
+                                    </label>
+                                </div>
+                                <div id="luggageDetails" class="mt-2" style="display: none;">
+                                    <input type="number" class="form-control" id="luggagePieces" placeholder="Number of pieces" min="1" max="10">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Goods Transport Details -->
+                    <div class="service-details-card" id="goodsTransportDetails" style="display: none;">
+                        <h5><i class="fas fa-truck-loading"></i> Load Details</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Load Weight (kg)</label>
+                                <input type="number" class="form-control" id="loadWeight" min="1" max="5000" value="10">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Dimensions (L x W x H in cm)</label>
+                                <input type="text" class="form-control" id="loadDimensions" placeholder="e.g., 100x50x30">
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Load Description</label>
+                                <textarea class="form-control" id="loadDescription" rows="2" placeholder="What are you transporting?"></textarea>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="needsLoadingHelp">
+                                    <label class="form-check-label" for="needsLoadingHelp">
+                                        Need loading help
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="needsUnloadingHelp">
+                                    <label class="form-check-label" for="needsUnloadingHelp">
+                                        Need unloading help
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Map -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-map-marked-alt"></i> Select Locations</h5>
+            </div>
+            <div class="card-body">
+                <div id="map"></div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Pickup Location</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-map-pin"></i></span>
+                            <input type="text" id="pickupInput" class="form-control" placeholder="Enter pickup address">
+                            <button class="btn btn-outline-secondary" type="button" id="currentLocationBtn">
+                                <i class="fas fa-location-arrow"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" id="pickupLat">
+                        <input type="hidden" id="pickupLng">
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label">Destination</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-flag-checkered"></i></span>
+                            <input type="text" id="destinationInput" class="form-control" placeholder="Enter destination">
+                        </div>
+                        <input type="hidden" id="destinationLat">
+                        <input type="hidden" id="destinationLng">
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <label class="form-label">Special Instructions (Optional)</label>
+                        <textarea class="form-control" id="specialInstructions" rows="2" placeholder="Any special requirements..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Nearby Vehicles Map -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-taxi"></i> Nearby Service Providers</h5>
+            </div>
+            <div class="card-body">
+                <div id="vehicleMap"></div>
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <div id="nearbyVehiclesList" class="mt-3">
+                            <p class="text-muted text-center">Select locations to see nearby service providers</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Sidebar -->
+    <div class="col-lg-4">
+        <!-- Vehicle Type Selection -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-car"></i> Select Vehicle Type</h5>
+            </div>
+            <div class="card-body">
+                <div id="vehicleTypeSelection">
+                    <p class="text-muted text-center">Select service type to see available vehicles</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Fare Estimate -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-receipt"></i> Fare Estimate</h5>
+            </div>
+            <div class="card-body">
+                <div id="fareEstimate">
+                    <div class="text-center py-4">
+                        <i class="fas fa-calculator fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Enter locations to see fare estimate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Selected Vehicles -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-check-circle"></i> Selected Vehicles</h5>
+            </div>
+            <div class="card-body">
+                <div id="selectedVehicles">
+                    <p class="text-muted">No vehicles selected</p>
+                </div>
+                <div class="d-grid mt-3">
+                    <button class="btn btn-primary" id="requestServiceBtn" disabled>
+                        <i class="fas fa-search"></i> Find Service Providers
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Service Status -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Service Status</h5>
+            </div>
+            <div class="card-body">
+                <div id="serviceStatus">
+                    <div class="text-center py-3">
+                        <i class="fas fa-concierge-bell fa-2x text-muted mb-3"></i>
+                        <p class="text-muted">Ready to request service</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Vehicle Details Modal -->
+<div class="modal fade" id="vehicleDetailsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="vehicleModalTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <div id="vehicleModalIcon" class="vehicle-icon"></div>
+                </div>
+                <div id="vehicleModalDetails"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global variables
+    let mainMap;
+    let vehicleMap;
+    let directionsService;
+    let directionsRenderer;
+    let pickupMarker;
+    let destinationMarker;
+    let vehicleMarkers = [];
+    let selectedServiceType = 'ride_hailing';
+    let selectedVehicleTypes = [];
+    let currentLocation = null;
+    let routeDetails = null;
+    let pusher = null;
+    let customerChannel = null;
+    
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        initMaps();
+        initServiceTabs();
+        initEventListeners();
+        initPusher();
+    });
+    
+    // Initialize maps
+    function initMaps() {
+        // Main map for route selection
+        mainMap = new google.maps.Map(document.getElementById("map"), {
+            center: { lat: 28.6139, lng: 77.2090 }, // Default to Delhi
+            zoom: 12,
+        });
+        
+        // Vehicle map for showing nearby vehicles
+        vehicleMap = new google.maps.Map(document.getElementById("vehicleMap"), {
+            center: { lat: 28.6139, lng: 77.2090 },
+            zoom: 12,
+        });
+        
+        directionsService = new google.maps.DirectionsService();
+        directionsRenderer = new google.maps.DirectionsRenderer({
+            map: mainMap,
+            suppressMarkers: true
+        });
+        
+        // Initialize autocomplete
+        const pickupAutocomplete = new google.maps.places.Autocomplete(
+            document.getElementById('pickupInput')
+        );
+        const destinationAutocomplete = new google.maps.places.Autocomplete(
+            document.getElementById('destinationInput')
+        );
+        
+        pickupAutocomplete.addListener("place_changed", () => {
+            const place = pickupAutocomplete.getPlace();
+            if (!place.geometry) return;
+            
+            updatePickupLocation(place.geometry.location.lat(), place.geometry.location.lng());
+            updateVehicleMap();
+            calculateRoute();
+        });
+        
+        destinationAutocomplete.addListener("place_changed", () => {
+            const place = destinationAutocomplete.getPlace();
+            if (!place.geometry) return;
+            
+            updateDestinationLocation(place.geometry.location.lat(), place.geometry.location.lng());
+            calculateRoute();
+        });
+    }
+    
+    // Initialize service tabs
+    function initServiceTabs() {
+        const tabs = document.querySelectorAll('.service-tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Update service type
+                selectedServiceType = this.dataset.service;
+                
+                // Show/hide service details
+                document.querySelectorAll('.service-details-card').forEach(card => {
+                    card.style.display = 'none';
+                });
+                
+                if (selectedServiceType === 'ride_hailing') {
+                    document.getElementById('rideHailingDetails').style.display = 'block';
+                } else if (selectedServiceType === 'goods_transport') {
+                    document.getElementById('goodsTransportDetails').style.display = 'block';
+                } else if (selectedServiceType === 'furniture_move') {
+                    document.getElementById('goodsTransportDetails').style.display = 'block';
+                } else if (selectedServiceType === 'package_delivery') {
+                    document.getElementById('goodsTransportDetails').style.display = 'block';
+                }
+                
+                // Load vehicle types for this service
+                loadVehicleTypes();
+            });
+        });
+    }
+    
+    // Initialize event listeners
+    function initEventListeners() {
+        // Current location button
+        document.getElementById('currentLocationBtn').addEventListener('click', getCurrentLocation);
+        
+        // Luggage checkbox
+        document.getElementById('hasLuggage').addEventListener('change', function() {
+            const luggageDetails = document.getElementById('luggageDetails');
+            luggageDetails.style.display = this.checked ? 'block' : 'none';
+        });
+        
+        // Passenger count change
+        document.getElementById('passengerCount').addEventListener('change', function() {
+            loadVehicleTypes();
+        });
+        
+        // Load weight change
+        document.getElementById('loadWeight').addEventListener('input', function() {
+            loadVehicleTypes();
+        });
+    }
+    
+    // Initialize Pusher
+    function initPusher() {
+        pusher = new Pusher('{{ PUSHER_KEY }}', {
+            cluster: '{{ PUSHER_CLUSTER }}',
+            authEndpoint: '{% url "rides:pusher_auth" %}',
+            auth: {
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            }
+        });
+        
+        // Subscribe to customer channel
+        customerChannel = pusher.subscribe('private-customer-{{ user.id }}');
+        
+        // Bind to events
+        customerChannel.bind('service_accepted', (data) => {
+            handleServiceAccepted(data);
+        });
+        
+        customerChannel.bind('vehicle_location_update', (data) => {
+            handleVehicleLocationUpdate(data);
+        });
+        
+        customerChannel.bind('request_timeout', (data) => {
+            handleRequestTimeout(data);
+        });
+    }
+    
+    // Get current location
+    function getCurrentLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    currentLocation = { lat, lng };
+                    
+                    // Reverse geocode to get address
+                    const geocoder = new google.maps.Geocoder();
+                    geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+                        if (status === "OK" && results[0]) {
+                            document.getElementById("pickupInput").value = results[0].formatted_address;
+                            updatePickupLocation(lat, lng);
+                            updateVehicleMap();
+                            calculateRoute();
+                        }
+                    });
+                },
+                (error) => {
+                    showNotification("Unable to get your location", "error");
+                }
+            );
+        } else {
+            showNotification("Geolocation is not supported by your browser", "error");
+        }
+    }
+    
+    // Update pickup location
+    function updatePickupLocation(lat, lng) {
+        document.getElementById("pickupLat").value = lat;
+        document.getElementById("pickupLng").value = lng;
+        
+        // Update or create marker
+        if (!pickupMarker) {
+            pickupMarker = new google.maps.Marker({
+                position: { lat, lng },
+                map: mainMap,
+                title: "Pickup Location",
+                icon: {
+                    url: "http://maps.google.com/mapfiles/ms/icons/green-dot.png"
+                }
+            });
+        } else {
+            pickupMarker.setPosition({ lat, lng });
+        }
+        
+        // Center map
+        mainMap.panTo({ lat, lng });
+    }
+    
+    // Update destination location
+    function updateDestinationLocation(lat, lng) {
+        document.getElementById("destinationLat").value = lat;
+        document.getElementById("destinationLng").value = lng;
+        
+        // Update or create marker
+        if (!destinationMarker) {
+            destinationMarker = new google.maps.Marker({
+                position: { lat, lng },
+                map: mainMap,
+                title: "Destination",
+                icon: {
+                    url: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+                }
+            });
+        } else {
+            destinationMarker.setPosition({ lat, lng });
+        }
+    }
+    
+    // Update vehicle map with pickup location
+    function updateVehicleMap() {
+        const pickupLat = document.getElementById("pickupLat").value;
+        const pickupLng = document.getElementById("pickupLng").value;
+        
+        if (pickupLat && pickupLng) {
+            const location = new google.maps.LatLng(parseFloat(pickupLat), parseFloat(pickupLng));
+            vehicleMap.panTo(location);
+            vehicleMap.setZoom(14);
+            
+            // Add pickup marker to vehicle map
+            new google.maps.Marker({
+                position: location,
+                map: vehicleMap,
+                title: "Your Location",
+                icon: {
+                    url: "http://maps.google.com/mapfiles/ms/icons/green-dot.png"
+                }
+            });
+            
+            // Load nearby vehicles
+            loadNearbyVehicles();
+        }
+    }
+    
+    // Calculate route
+    function calculateRoute() {
+        const pickupLat = document.getElementById("pickupLat").value;
+        const pickupLng = document.getElementById("pickupLng").value;
+        const destLat = document.getElementById("destinationLat").value;
+        const destLng = document.getElementById("destinationLng").value;
+        
+        if (!pickupLat || !pickupLng || !destLat || !destLng) {
+            return;
+        }
+        
+        const origin = new google.maps.LatLng(parseFloat(pickupLat), parseFloat(pickupLng));
+        const destination = new google.maps.LatLng(parseFloat(destLat), parseFloat(destLng));
+        
+        const request = {
+            origin: origin,
+            destination: destination,
+            travelMode: google.maps.TravelMode.DRIVING
+        };
+        
+        directionsService.route(request, (result, status) => {
+            if (status === "OK") {
+                directionsRenderer.setDirections(result);
+                
+                const route = result.routes[0].legs[0];
+                const distanceKm = route.distance.value / 1000;
+                const durationMinutes = Math.ceil(route.duration.value / 60);
+                
+                routeDetails = {
+                    distance_km: distanceKm,
+                    duration_minutes: durationMinutes,
+                    start_location: route.start_location,
+                    end_location: route.end_location
+                };
+                
+                // Update fare estimate
+                updateFareEstimate();
+                
+                // Load vehicle types if not loaded yet
+                if (selectedVehicleTypes.length === 0) {
+                    loadVehicleTypes();
+                }
+                
+                // Enable request button if vehicle types selected
+                updateRequestButton();
+            }
+        });
+    }
+    
+    // Load vehicle types based on service type
+    async function loadVehicleTypes() {
+        const pickupLat = document.getElementById("pickupLat").value;
+        const pickupLng = document.getElementById("pickupLng").value;
+        
+        if (!pickupLat || !pickupLng) {
+            return;
+        }
+        
+        const passengerCount = parseInt(document.getElementById('passengerCount').value);
+        const loadWeight = parseFloat(document.getElementById('loadWeight').value) || 0;
+        
+        try {
+            const response = await fetch(
+                `{% url "rides:api_vehicle_types" %}?service_type=${selectedServiceType}&passengers=${passengerCount}&load_weight=${loadWeight}`
+            );
+            const data = await response.json();
+            
+            if (data.success) {
+                displayVehicleTypes(data.vehicle_types);
+            }
+        } catch (error) {
+            console.error('Error loading vehicle types:', error);
+        }
+    }
+    
+    // Display vehicle types
+    function displayVehicleTypes(vehicleTypes) {
+        const container = document.getElementById('vehicleTypeSelection');
+        
+        if (vehicleTypes.length === 0) {
+            container.innerHTML = '<p class="text-muted text-center">No suitable vehicles available for your requirements</p>';
+            return;
+        }
+        
+        // Group by category
+        const grouped = {};
+        vehicleTypes.forEach(vt => {
+            if (!grouped[vt.category]) {
+                grouped[vt.category] = [];
+            }
+            grouped[vt.category].push(vt);
+        });
+        
+        let html = '';
+        
+        for (const [category, types] of Object.entries(grouped)) {
+            html += `<h6 class="mt-3 mb-2">${getCategoryName(category)}</h6>`;
+            html += '<div class="row">';
+            
+            types.forEach(vt => {
+                const isSelected = selectedVehicleTypes.includes(vt.id);
+                
+                html += `
+                <div class="col-md-6 mb-3">
+                    <div class="vehicle-type-card ${isSelected ? 'selected' : ''}" 
+                         data-vehicle-id="${vt.id}"
+                         data-vehicle-category="${vt.category}"
+                         data-base-fare="${vt.base_fare}"
+                         data-per-km="${vt.per_km_rate}"
+                         data-per-minute="${vt.per_minute_rate}"
+                         onclick="selectVehicleType(this)">
+                        <div class="vehicle-icon">
+                            <i class="${vt.icon}"></i>
+                        </div>
+                        <h6 class="text-center">${vt.name}</h6>
+                        <div class="text-center mb-2">
+                            <span class="badge bg-secondary capacity-badge">
+                                <i class="fas fa-user"></i> ${vt.max_passengers}
+                            </span>
+                            ${vt.max_weight_kg > 0 ? `
+                            <span class="badge bg-warning capacity-badge">
+                                <i class="fas fa-weight"></i> ${vt.max_weight_kg}kg
+                            </span>
+                            ` : ''}
+                        </div>
+                        <div class="fare-display">₹${vt.sample_fare}</div>
+                        <small class="d-block text-center text-muted">
+                            <i class="fas fa-clock"></i> ${vt.estimated_wait_time} min wait
+                        </small>
+                    </div>
+                </div>
+                `;
+            });
+            
+            html += '</div>';
+        }
+        
+        container.innerHTML = html;
+    }
+    
+    // Select vehicle type
+    function selectVehicleType(element) {
+        const vehicleId = parseInt(element.dataset.vehicleId);
+        const isSelected = element.classList.contains('selected');
+        
+        if (isSelected) {
+            // Deselect
+            element.classList.remove('selected');
+            selectedVehicleTypes = selectedVehicleTypes.filter(id => id !== vehicleId);
+        } else {
+            // Select
+            element.classList.add('selected');
+            selectedVehicleTypes.push(vehicleId);
+        }
+        
+        updateSelectedVehiclesDisplay();
+        updateFareEstimate();
+        updateRequestButton();
+    }
+    
+    // Update selected vehicles display
+    function updateSelectedVehiclesDisplay() {
+        const container = document.getElementById('selectedVehicles');
+        
+        if (selectedVehicleTypes.length === 0) {
+            container.innerHTML = '<p class="text-muted">No vehicles selected</p>';
+            return;
+        }
+        
+        // We'll update this when we have vehicle details
+        container.innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-check-circle"></i> ${selectedVehicleTypes.length} vehicle type(s) selected
+                <br><small>You'll be matched with the nearest available provider</small>
+            </div>
+        `;
+    }
+    
+    // Update fare estimate
+    function updateFareEstimate() {
+        const container = document.getElementById('fareEstimate');
+        
+        if (!routeDetails || selectedVehicleTypes.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="fas fa-calculator fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Select vehicle types to see fare estimate</p>
+                </div>
+            `;
+            return;
+        }
+        
+        // For now, show a simple estimate
+        // In a real app, you'd calculate based on selected vehicle types
+        const baseEstimate = 50 + (routeDetails.distance_km * 10) + (routeDetails.duration_minutes * 2);
+        
+        container.innerHTML = `
+            <div class="text-center">
+                <h3 class="text-success">₹${Math.round(baseEstimate)}</h3>
+                <p class="text-muted mb-2">Estimated fare for ${selectedVehicleTypes.length} vehicle type(s)</p>
+                <div class="small">
+                    <p class="mb-1"><i class="fas fa-route"></i> Distance: ${routeDetails.distance_km.toFixed(1)} km</p>
+                    <p class="mb-0"><i class="fas fa-clock"></i> Duration: ${routeDetails.duration_minutes} min</p>
+                </div>
+                <small class="text-muted d-block mt-2">Final fare may vary based on exact vehicle and demand</small>
+            </div>
+        `;
+    }
+    
+    // Load nearby vehicles
+    async function loadNearbyVehicles() {
+        const pickupLat = document.getElementById("pickupLat").value;
+        const pickupLng = document.getElementById("pickupLng").value;
+        
+        if (!pickupLat || !pickupLng) {
+            return;
+        }
+        
+        try {
+            const response = await fetch(
+                `{% url "rides:api_nearby_vehicles" %}?lat=${pickupLat}&lng=${pickupLng}&radius=5&service_type=${selectedServiceType}`
+            );
+            const data = await response.json();
+            
+            if (data.success) {
+                displayNearbyVehicles(data.vehicles);
+                showVehiclesOnMap(data.vehicles);
+            }
+        } catch (error) {
+            console.error('Error loading nearby vehicles:', error);
+        }
+    }
+    
+    // Display nearby vehicles list
+    function displayNearbyVehicles(vehicles) {
+        const container = document.getElementById('nearbyVehiclesList');
+        
+        if (vehicles.length === 0) {
+            container.innerHTML = '<p class="text-muted text-center">No service providers nearby</p>';
+            return;
+        }
+        
+        // Group by category
+        const grouped = {};
+        vehicles.forEach(vehicle => {
+            if (!grouped[vehicle.vehicle_category]) {
+                grouped[vehicle.vehicle_category] = [];
+            }
+            grouped[vehicle.vehicle_category].push(vehicle);
+        });
+        
+        let html = '';
+        
+        for (const [category, categoryVehicles] of Object.entries(grouped)) {
+            html += `<h6 class="mt-3">${getCategoryName(category)} (${categoryVehicles.length})</h6>`;
+            
+            categoryVehicles.slice(0, 3).forEach(vehicle => {
+                html += `
+                <div class="nearby-vehicle">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong><i class="${vehicle.vehicle_icon}"></i> ${vehicle.vehicle_type}</strong>
+                            <br>
+                            <small class="text-muted">${vehicle.driver_name} • ${vehicle.rating} ⭐ (${vehicle.total_rides} rides)</small>
+                        </div>
+                        <div class="text-end">
+                            <div class="text-success">${vehicle.distance_km} km</div>
+                            <small class="text-muted">${vehicle.eta_minutes} min</small>
+                        </div>
+                    </div>
+                    <small class="text-muted">${vehicle.make} ${vehicle.model} • ${vehicle.license_plate}</small>
+                </div>
+                `;
+            });
+            
+            if (categoryVehicles.length > 3) {
+                html += `<small class="text-muted">+${categoryVehicles.length - 3} more ${category}s nearby</small>`;
+            }
+        }
+        
+        container.innerHTML = html;
+    }
+    
+    // Show vehicles on map
+    function showVehiclesOnMap(vehicles) {
+        // Clear existing markers
+        vehicleMarkers.forEach(marker => marker.setMap(null));
+        vehicleMarkers = [];
+        
+        // Add new markers
+        vehicles.forEach(vehicle => {
+            const marker = new google.maps.Marker({
+                position: { lat: vehicle.latitude, lng: vehicle.longitude },
+                map: vehicleMap,
+                title: `${vehicle.vehicle_type} - ${vehicle.driver_name}`,
+                icon: {
+                    url: getVehicleIconUrl(vehicle.vehicle_category),
+                    scaledSize: new google.maps.Size(32, 32)
+                }
+            });
+            
+            // Add info window
+            const infoWindow = new google.maps.InfoWindow({
+                content: `
+                <div class="p-2">
+                    <h6><i class="${vehicle.vehicle_icon}"></i> ${vehicle.vehicle_type}</h6>
+                    <p class="mb-1"><strong>Driver:</strong> ${vehicle.driver_name}</p>
+                    <p class="mb-1"><strong>Rating:</strong> ${vehicle.rating} ⭐ (${vehicle.total_rides} rides)</p>
+                    <p class="mb-1"><strong>Distance:</strong> ${vehicle.distance_km} km</p>
+                    <p class="mb-0"><strong>ETA:</strong> ${vehicle.eta_minutes} minutes</p>
+                </div>
+                `
+            });
+            
+            marker.addListener('click', () => {
+                infoWindow.open(vehicleMap, marker);
+            });
+            
+            vehicleMarkers.push(marker);
+        });
+    }
+    
+    // Get vehicle icon URL based on category
+    function getVehicleIconUrl(category) {
+        const icons = {
+            'bike': 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png',
+            'car': 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
+            'auto': 'http://maps.google.com/mapfiles/ms/icons/yellow-dot.png',
+            'van': 'http://maps.google.com/mapfiles/ms/icons/orange-dot.png',
+            'loader': 'http://maps.google.com/mapfiles/ms/icons/purple-dot.png',
+            'truck': 'http://maps.google.com/mapfiles/ms/icons/green-dot.png',
+            'luxury': 'http://maps.google.com/mapfiles/ms/icons/pink-dot.png',
+        };
+        return icons[category] || 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png';
+    }
+    
+    // Get category display name
+    function getCategoryName(category) {
+        const names = {
+            'bike': 'Bike/Motorcycle',
+            'car': 'Car',
+            'auto': 'Auto Rickshaw',
+            'van': 'Van',
+            'loader': 'Loader',
+            'truck': 'Truck',
+            'luxury': 'Luxury',
+        };
+        return names[category] || category;
+    }
+    
+    // Update request button state
+    function updateRequestButton() {
+        const button = document.getElementById('requestServiceBtn');
+        const isEnabled = (
+            selectedVehicleTypes.length > 0 &&
+            document.getElementById('pickupLat').value &&
+            document.getElementById('destinationLat').value
+        );
+        
+        button.disabled = !isEnabled;
+    }
+    
+    // Request service
+    document.getElementById('requestServiceBtn').addEventListener('click', async function() {
+        const button = this;
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Requesting...';
+        
+        // Collect data
+        const requestData = {
+            service_type: selectedServiceType,
+            pickup_address: document.getElementById('pickupInput').value,
+            pickup_lat: document.getElementById('pickupLat').value,
+            pickup_lng: document.getElementById('pickupLng').value,
+            destination_address: document.getElementById('destinationInput').value,
+            destination_lat: document.getElementById('destinationLat').value,
+            destination_lng: document.getElementById('destinationLng').value,
+            distance_km: routeDetails.distance_km,
+            eta_minutes: routeDetails.duration_minutes,
+            selected_vehicle_types: selectedVehicleTypes,
+            passenger_count: parseInt(document.getElementById('passengerCount').value),
+            load_weight_kg: parseFloat(document.getElementById('loadWeight').value) || 0,
+            load_description: document.getElementById('loadDescription').value,
+            special_instructions: document.getElementById('specialInstructions').value,
+            payment_method: 'cash'
+        };
+        
+        try {
+            const response = await fetch('{% url "rides:api_request_service" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(requestData)
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showNotification(`Service request sent to ${data.notifications_sent} providers!`, 'success');
+                
+                // Update service status
+                document.getElementById('serviceStatus').innerHTML = `
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-search"></i> Searching for Providers</h6>
+                        <p class="mb-0">We've notified ${data.notifications_sent} service providers in your area</p>
+                        <div class="progress mt-2">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                `;
+                
+                button.innerHTML = '<i class="fas fa-check"></i> Request Sent';
+            } else {
+                showNotification(data.error || 'Failed to request service', 'error');
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-search"></i> Find Service Providers';
+            }
+        } catch (error) {
+            showNotification('Error requesting service', 'error');
+            console.error(error);
+            button.disabled = false;
+            button.innerHTML = '<i class="fas fa-search"></i> Find Service Providers';
+        }
+    });
+    
+    // Handle service accepted
+    function handleServiceAccepted(data) {
+        showNotification('Service provider found! Request accepted.', 'success');
+        
+        // Update service status
+        document.getElementById('serviceStatus').innerHTML = `
+            <div class="alert alert-success">
+                <h6><i class="fas fa-check-circle"></i> Service Accepted!</h6>
+                <p class="mb-1"><strong>Provider:</strong> ${data.driver_name}</p>
+                <p class="mb-1"><strong>Vehicle:</strong> ${data.vehicle_type} - ${data.vehicle_info}</p>
+                <p class="mb-1"><strong>ETA:</strong> ${data.eta_minutes} minutes</p>
+                <p class="mb-0"><strong>Fare:</strong> ₹${data.fare}</p>
+            </div>
+        `;
+    }
+    
+    // Handle vehicle location update
+    function handleVehicleLocationUpdate(data) {
+        // Update vehicle position on map if tracking
+        console.log('Vehicle location updated:', data);
+    }
+    
+    // Handle request timeout
+    function handleRequestTimeout(data) {
+        showNotification('No service provider accepted your request in time', 'warning');
+        
+        // Update service status
+        document.getElementById('serviceStatus').innerHTML = `
+            <div class="alert alert-warning">
+                <h6><i class="fas fa-clock"></i> Request Timeout</h6>
+                <p class="mb-0">${data.message}</p>
+            </div>
+        `;
+        
+        // Reset request button
+        const button = document.getElementById('requestServiceBtn');
+        button.disabled = false;
+        button.innerHTML = '<i class="fas fa-search"></i> Find Service Providers';
+    }
+    
+    // Show notification
+    function showNotification(message, type = 'info') {
+        // Simple notification implementation
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        alert.style.cssText = 'top: 20px; right: 20px; z-index: 1000; max-width: 350px;';
+        alert.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(alert);
+        
+        // Auto-remove after 5 seconds
+        setTimeout(() => {
+            if (alert.parentElement) {
+                alert.remove();
+            }
+        }, 5000);
+    }
+    
+    // Get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

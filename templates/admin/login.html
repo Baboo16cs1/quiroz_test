@@ -1,0 +1,111 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="light-style customizer-hide">
+    <style>
+        @font-face {
+            font-family: "tabler-icons";
+            font-style: normal;
+            font-weight: 400;
+            src: url("{% static 'assets/admin/login/tabler/tabler-icons.eot' %}");
+            src: url("{% static 'assets/admin/login/tabler/tabler-icons.ttf' %}") format("truetype");
+        }
+        @media screen and (-webkit-min-device-pixel-ratio: 0) {
+            @font-face {
+                font-family: "tabler-icons";
+                src: url("{% static 'assets/admin/login/tabler/tabler-icons.svg' %}#tabler-icons") format("svg");
+            }
+        }
+    </style>
+
+    <head>
+        <title>{{site_name}} - Login</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{% static 'assets/admin/login/css/tabler-icons.css' %}" />
+        <link rel="stylesheet" href="{% static 'assets/admin/login/css/core.css' %}" />
+        <link rel="stylesheet" href="{% static 'assets/admin/login/css/theme-default.css' %} "  />
+        <link rel="stylesheet" href="{% static 'assets/admin/login/css/page-auth.css' %}" />
+
+        <script src="{% static 'assets/admin/login/js/helpers.js' %}"></script>
+        <script src="{% static 'assets/admin/login/js/template-customizer.js' %}"></script>
+        <script src="{% static 'assets/admin/login/js/config.js' %}"></script>
+    </head>
+    <body>
+        <div class="authentication-wrapper authentication-cover authentication-bg">
+            <div class="authentication-inner row">
+                <!-- /Left Text -->
+                    <div class="d-none d-lg-flex col-lg-7 p-0">
+                        <div class="auth-cover-bg auth-cover-bg-color d-flex justify-content-center align-items-center">
+                        <img
+                            src="{% static 'assets/admin/login/img/auth-login-illustration-light.png' %}"
+                            alt="auth-login-cover"
+                            class="img-fluid my-5 auth-illustration"
+                        />
+            
+                        <img
+                            src="{% static 'assets/admin/login/img/bg-shape-image-light.png' %}"
+                            alt="auth-login-cover"
+                            class="platform-bg"
+                        />
+                        </div>
+                    </div>
+                <!-- /Left Text -->
+        
+                <!-- Login -->
+                <div class="d-flex col-12 col-lg-5 align-items-center p-sm-5 p-4">
+                    <div class="w-px-400 mx-auto">
+                    <!-- Logo -->
+                        {% comment %} <div class="app-brand mb-4"></div> {% endcomment %}
+                    <!-- /Logo -->
+                    <h3 class="mb-1 fw-bold">Welcome to {{site_name}}! 👋</h3>
+                    <p class="mb-4">Please sign-in to your account</p>
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            {% if form.errors.items|length == 1 %}
+                                Please correct the error below.
+                            {% else %}
+                                Please correct the errors below.
+                            {% endif %}
+                            
+                            {# Show non-field errors #}
+                            {{ form.non_field_errors }}
+                            
+                            {# Show field-specific errors in a more user-friendly way #}
+                            {% for field in form %}
+                                {% if field.errors %}
+                                    <div class="field-errors">
+                                        <strong>{{ field.label }}:</strong>
+                                        {{ field.errors }}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <form id="login-form" action="{{ app_path }}" class="mb-3" method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                            <input type="email" placeholder="Enter your email" class="form-control" name="username" autofocus="" autocapitalize="none" autocomplete="username" maxlength="254" required="" aria-invalid="true" id="id_username">
+                        </div>
+                        <div class="mb-3 form-password-toggle">
+                        <div class="d-flex justify-content-between">
+                            <label class="form-label" for="password">Password</label>
+                        </div>
+                        <div class="input-group input-group-merge">
+                            <input type="password" class="form-control" name="password" autocomplete="current-password" required="" id="id_password" placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;">
+                            <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                        </div>
+                        </div>
+                        
+                        <input type="submit" class="btn btn-primary d-grid w-100" value="Log in">
+                    </form>
+        
+                    </div>
+                </div>
+                <!-- /Login -->
+            </div>
+        </div>
+
+        <script src="{% static 'assets/admin/login/js/main.js' %}"></script>
+    </body>
+</html>

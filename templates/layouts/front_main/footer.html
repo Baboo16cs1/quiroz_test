@@ -1,0 +1,30 @@
+{% load static %}
+<footer>
+    <div class="container">
+        <div class="ft-cont text-center">
+            <img src="{{site_config.logo.url}}" alt="">
+            <ul class="d-block d-lg-flex d-md-flex align-items-center justify-content-center">
+                <li><a href="index.php">Home</a></li>
+                <li><a href="about.php">About</a></li>
+                <li><a href="shop.php">Shop</a></li>
+                <li><a href="deals.php">Deals</a></li>
+                <li><a href="contact.php">Contact</a></li>
+            </ul>
+            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.</p>
+        </div>
+        <div class="social-ic">
+            <ul class="d-block d-lg-flex d-md-flex d-sm-flex align-items-center justify-content-center">
+                <li><a href="javascript:;"><i class="fa-brands fa-facebook"></i></a></li>
+                <li><a href="javascript:;"><i class="fa-brands fa-twitter"></i></a></li>
+                <li><a href="javascript:;"><i class="fa-brands fa-instagram"></i></a></li>
+                <li><a href="javascript:;"><i class="fa-brands fa-youtube"></i></a></li>
+            </ul>
+        </div>
+        <div class="copy text-center">
+            <p>{{ site_config.site_copyright }}</p>
+        </div>
+    </div>
+</footer>
+
+
+

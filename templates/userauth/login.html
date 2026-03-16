@@ -1,0 +1,201 @@
+{% extends 'layouts/front_dashboard/auth.html' %} 
+{% load static %}
+{% block content %}
+
+<div class="container-xxl">
+    <div class="authentication-wrapper authentication-basic container-p-y">
+      <div class="authentication-inner py-4 d-flex justify-content-center">
+        <!-- Login -->
+        <div class="card">
+          <div class="card-body">
+            <!-- Logo -->
+            <div class="app-brand justify-content-center mb-4 mt-2">
+                <a href="{% url 'home:index'%}" class="app-brand-link gap-2">
+                 
+                   <img src="{{ site_config.logo.url }}" class="img-fluid">
+                
+                </a>
+              </div>
+            <!-- /Logo -->
+            <h4 class="mb-1 pt-2 text-center">Welcome to {{ site_config.site_name }}!</h4>
+           
+            <form id="formAuthentication" class="mb-3"  action="javascript:;" method="POST"  style="min-width: 336px;">
+                {% csrf_token %}
+              <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="text" class="form-control" id="email" name="email" placeholder="Enter your email" autofocus required/>
+              </div>
+              <div class="mb-3 form-password-toggle">
+                <div class="d-flex justify-content-between">
+                  <label class="form-label" for="password">Password</label>
+                  <a data-bs-toggle="modal" data-bs-target="#forgotPasswordModal" href="javascript:;">
+                    <small>Forgot Password?</small>
+                  </a>
+                </div>
+                <div class="input-group input-group-merge">
+                  <input
+                    type="password" id="password" class="form-control" name="password" placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" aria-describedby="password" required/>
+                  <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                </div>
+              </div>
+              <!-- <div class="mb-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="remember-me" />
+                  <label class="form-check-label" for="remember-me"> Remember Me </label>
+                </div>
+              </div> -->
+              <div class="mb-3">
+                <button class="btn btn-primary d-grid w-100" type="submit">Sign in</button>
+              </div>
+            </form>
+
+            <p class="text-center mb-0">
+              <span>New on our platform?</span>
+              <a href="{% url 'userauth:register'%}">
+                <span>Create an account</span>
+              </a>
+            </p>
+            <p class="text-center mb-0">OR</p>
+
+            <p class="text-center mb-0">
+              <span>Go to</span>
+              <a href="{% url 'home:index'%}">
+                <span>Home</span>
+              </a>
+            </p>
+
+           
+          </div>
+        </div>
+        <!-- /Register -->
+      </div>
+    </div>
+  </div>
+
+    
+   
+    <!-- Modal -->
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="forgotPasswordModalLabel">Reset Password</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="message-container"></div>
+                    <form id="forgot-password-form" method="post">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <label for="email">Email</label>
+                            <input type="email" id="forgot-email" name="email" class="form-control" placeholder="Enter Email Here.." required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <span class="fa fa-envelope"></span> Send
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script>
+        $(document).ready(function() {
+            $('#forgot-password-form').on('submit', function(e) {
+                e.preventDefault();
+                
+                // Get email value and log it for debugging
+                var email = $('#forgot-email').val();
+                
+                // Ensure email is not empty
+                if (!email) {
+                    $('#message-container').html(
+                        '<div class="alert alert-danger">Please enter an email address.</div>'
+                    );
+                    return;
+                }
+                
+                var csrftoken = $('input[name="csrfmiddlewaretoken"]').val();
+                
+                $.ajax({
+                    url: "{% url 'userauth:forgot_password' %}",
+                    type: 'POST',
+                    data: JSON.stringify({email: email}),
+                    contentType: 'application/json',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    success: function(response) {
+                        var messageContainer = $('#message-container');
+                        messageContainer.empty();
+                        
+                        if (response.success) {
+                            messageContainer.html(
+                                '<div class="alert alert-success">' + response.message + '</div>'
+                            );
+                            setTimeout(function() {
+                                $('#forgotPasswordModal').modal('hide');
+                            }, 2000);
+                        } else {
+                            messageContainer.html(
+                                '<div class="alert alert-danger">' + response.message + '</div>'
+                            );
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.log('AJAX Error:', status, error);  // Debug AJAX errors
+                        $('#message-container').html(
+                            '<div class="alert alert-danger">An error occurred: ' + error + '</div>'
+                        );
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script>
+        $(document).ready(function(){
+            $('#formAuthentication').submit(function(e){
+                e.preventDefault();
+                showLoader();
+                var form = $(this);
+
+                // Get the 'next' parameter from the URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const nextUrl = urlParams.get('next');
+                
+                
+                // Add the next parameter to the form data if it exists
+                let formData = form.serialize();
+                if (nextUrl) {
+                    formData += `&next=${encodeURIComponent(nextUrl)}`;
+                }
+
+                $.ajax({
+                    type: 'POST',
+                    url: "{% url 'userauth:login' %}",
+                    data: formData,
+                    dataType: 'json',
+                    success: function(response){
+                        if(response.status == 1){
+                            toastr.success(response.message);
+                            setTimeout(function(){
+                              if (response.redirect_url) {
+                                window.location.href = response.redirect_url;
+                              } else {
+                                window.location.href = "{% url 'dashboard:dashboard' %}"
+                              }
+                            }, 1000);
+                        }else{
+                            hideLoader();
+                            toastr.error(response.message);
+                        }
+                    }
+                });
+            });
+        });
+    </script> 
+   
+{% endblock content %}

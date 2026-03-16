@@ -1,0 +1,59 @@
+/* Removed Jazzmin Version From Footer */
+footer .float-right.d-none.d-sm-inline {
+    display: none !important;
+}
+a#jazzy-logo {
+    display: flex;
+}
+a#jazzy-logo img {
+    /* display: none; */
+    min-width: 90%;
+    border-radius: unset;
+    height: 138px;
+    object-fit: contain;
+    min-height: 75px;
+}
+a#jazzy-logo span {
+    font-weight: 800 !important;
+    justify-content: center;
+    display: none;
+    color: #767283;
+}
+.elevation-3 {
+    box-shadow: none !important;
+}
+.alert a {
+    color: #fff !important;
+}
+.login-logo{
+    display: none;
+}
+[class*=sidebar-dark-] {
+    background-color: #ffffff !important;
+}
+[class*=sidebar-dark] .brand-link {
+    border-bottom: 1px solid #dee2e6 !important;
+}
+[class*=sidebar-dark] a.nav-link.active {
+    background: linear-gradient(72.47deg, #7367f0 22.16%, rgba(115, 103, 240, 0.7) 76.47%) !important;
+    color: #fff !important;
+}
+a.nav-link {
+    color: #767283 !important;
+}
+.nav-header {
+    color: #767283 !important;
+    font-weight: 800;
+}
+.accent-primary [class*=sidebar-dark-] .sidebar a:not(.dropdown-item):not(.btn-app):not(.nav-link):not(.brand-link) {
+    color: #767283 !important;
+}
+.user-panel i {
+    color: #767283;
+}
+.user-panel {
+    border-bottom: 1px solid #dee2e6 !important;
+}
+.user-panel .info {
+    color: #767283 !important;
+}

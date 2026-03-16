@@ -1,0 +1,191 @@
+{% extends 'layouts/front_main/front_main.html' %}
+{% block content %}
+{% load static %}
+    <section class="about-sec shop-sec d-flex align-items-center justify-content-center">
+        <div class="container">
+            <div class="abt-ban-cont shp-cont position-relative text-center">
+                <h2>Cart</h2>
+            </div>
+        </div>
+    </section>
+    <section class="bef-mar">
+        <div class="container-fluid">
+            <div class="marquee">
+                <img src="{% static 'assets/front_main/images/espon.png' %}" alt="Scrolling Image">
+                <img src="{% static 'assets/front_main/images/espon.png' %}" alt="Scrolling Image"> <!-- Duplicate the image -->
+            </div>
+        </div>
+    </section>
+
+    <section class="add-to-cart">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-9 wow fadeInLeft" data-wow-duration="2s"
+                    style="visibility: visible; animation-duration: 2s; animation-name: fadeInLeft;">
+                    <div class="table-responsive" style="white-space:nowrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>Item</th>
+                                    <th>Price</th>
+                                    <th class="qty">Quantity</th>
+                                    <th>Sub Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cart %}
+                                    <tr class="space">
+                                        <td><a href="javascript:;" data-id="{{ item.id }}" data-url="{% url 'ecom:remove_from_cart' %}" class="remove removeFromCart">x</a></td>
+                                        <td class="col-md-5">
+                                            <div class="row">
+                                                <div class="table-space">
+                                                    <div class="row">
+                                                        <div class="col-lg-4 col-md-5 no-padding' %}">
+                                                            <div class="product-img">
+                                                                <img src="{{item.image}}" alt="image"
+                                                                    class="img-responsive">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-lg-8 col-md-7 no-space">
+                                                            <h3>{{ item.name }}</h3>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="col-md-2">
+                                            <h4>
+                                                ${{item.price}}</h4>
+                                        </td>
+                                        <td class="col-md-3">
+                                            <div class="number-item">
+
+                                                <div class="counter">
+                                                    <button class="btn btn-link px-2"
+                                                        onclick="this.parentNode.querySelector('input[type=number]').stepDown()">
+                                                        <span class="" onclick="decreaseCount(event, this)">-</span>
+                                                    </button>
+                                                    <input id="qty_{{item.id}}" min="0" name="quantity" value="{{item.quantity}}" type="number"
+                                                        class="form-control form-control-sm">
+
+                                                    <button class="btn btn-link px-2"
+                                                        onclick="this.parentNode.querySelector('input[type=number]').stepUp()">
+                                                        <span class="up" onclick="increaseCount(event, this)">+</span>
+                                                    </button>
+                                                </div>
+                                                <div>
+                                                    <a class="updateCart" href="javascript:;" data-id="{{ item.id }}" data-url="{% url 'ecom:update_cart' %}">Update Cart</a>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td class="col-md-2">
+                                            <h4>${{item.total_price}} </h4>
+                                        </td>
+
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 wow fadeInRight" data-wow-duration="2s"
+                    style="visibility: visible; animation-duration: 2s; animation-name: fadeInRight;">
+                    <div class="total-section">
+                        <h3>CART TOTALS</h3>
+                        <ul>
+                            <li class="sub-total">Sub Total: <span style="color: #777;">
+                                    {{cart_total_price}} </span></li>
+
+                            <li class="total">Total: <span class="chg-clr">
+                                    ${{cart_total_price}} </span></li>
+
+                        </ul>
+
+                        <a href="{% url 'home:checkout' %}">Proceed to checkout</a>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+
+
+    <section class="people-sy position-relative al-sec">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7 col-md-7 col-sm-12">
+                    <div class="owl-carousel owl-theme testim">
+                        <div class="item">
+                            <div class="tsti-innr position-relative">
+                                <span class="qote"><img src="{% static 'assets/front_main/images/quote.png' %}" alt=""></span>
+                                <h6>Testimonials</h6>
+                                <h3 class="mid-hd">People Says</h3>
+                                <div class="tst-vid d-block d-lg-flex d-md-flex align-items-center">
+                                    <div class="vid-box">
+                                        <img src="{% static 'assets/front_main/images/pep1.png' %}" alt="">
+                                    </div>
+                                    <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
+                                        Ipsum has been the industry's standard dummy text ever since the 1500s, when an
+                                        unknown printer took a galley of type and scrambled it to make a type specimen
+                                        book. It has survived not only five centuries, but also the leap into electronic
+                                        typesetting, remaining essentially unchanged.</p>
+                                </div>
+                                <h5 class="nam-tst">Sam Peters <span>CEO</span></h5>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="tsti-innr position-relative">
+                                <span class="qote"><img src="{% static 'assets/front_main/images/quote.png' %}" alt=""></span>
+                                <h6>Testimonials</h6>
+                                <h3 class="mid-hd">People Says</h3>
+                                <div class="tst-vid d-flex align-items-center">
+                                    <div class="vid-box">
+                                        <img src="{% static 'assets/front_main/images/pep1.png' %}" alt="">
+                                    </div>
+                                    <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
+                                        Ipsum has been the industry's standard dummy text ever since the 1500s, when an
+                                        unknown printer took a galley of type and scrambled it to make a type specimen
+                                        book. It has survived not only five centuries, but also the leap into electronic
+                                        typesetting, remaining essentially unchanged.</p>
+                                </div>
+                                <h5 class="nam-tst">Sam Peters <span>CEO</span></h5>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="tsti-innr position-relative">
+                                <span class="qote"><img src="{% static 'assets/front_main/images/quote.png' %}" alt=""></span>
+                                <h6>Testimonials</h6>
+                                <h3 class="mid-hd">People Says</h3>
+                                <div class="tst-vid d-flex align-items-center">
+                                    <div class="vid-box">
+                                        <img src="{% static 'assets/front_main/images/pep1.png' %}" alt="">
+                                    </div>
+                                    <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
+                                        Ipsum has been the industry's standard dummy text ever since the 1500s, when an
+                                        unknown printer took a galley of type and scrambled it to make a type specimen
+                                        book. It has survived not only five centuries, but also the leap into electronic
+                                        typesetting, remaining essentially unchanged.</p>
+                                </div>
+                                <h5 class="nam-tst">Sam Peters <span>CEO</span></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5 col-md-5 col-sm-12">
+                    <div class="pop-vd position-relative">
+                        <img src="{% static 'assets/front_main/images/shw-rel.png' %}" alt="">
+                        <a href="https://www.youtube.com/watch?v=K4TOrB7at0Y" data-fancybox class="vido-btn"><img
+                                src="{% static 'assets/front_main/images/shw-vid.png' %}" alt=""></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

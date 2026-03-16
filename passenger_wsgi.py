@@ -1,0 +1,1 @@
+from coreapp.wsgi import application
